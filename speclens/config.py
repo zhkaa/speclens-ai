@@ -10,6 +10,9 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Резервная модель на случай перегрузки (503) или исчерпанной суточной квоты основной
+DEFAULT_FALLBACK = {"gemini": "gemini-3.5-flash"}
+
 DEFAULT_MODELS = {
     "gemini": "gemini-4-hydrogen",
     "openai": "gpt-4o-mini",
@@ -52,5 +55,5 @@ class Settings:
             max_retries=int(os.getenv("LLM_MAX_RETRIES", "5")),
             cache=os.getenv("LLM_CACHE", "1") not in ("0", "false", "no"),
             cache_dir=ROOT / ".speclens_cache",
-            fallback_model=os.getenv(f"{p}_FALLBACK_MODEL") or None,
+            fallback_model=(os.getenv(f"{p}_FALLBACK_MODEL") or DEFAULT_FALLBACK.get(prov)) if not model else os.getenv(f"{p}_FALLBACK_MODEL"),
         )
