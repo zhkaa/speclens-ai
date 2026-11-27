@@ -1,0 +1,113 @@
+{%- macro sev(s) -%}<span class="sev {{ s.value }}">{{ s.ru }}</span>{%- endmacro -%}
+{%- macro finding_block(f) -%}
+<div class="finding {{ f.severity.value }}" id="{{ f.id }}">
+  <div class="fhead"><b>{{ f.id }}</b> {{ sev(f.severity) }} <span class="crit">{{ cname(f.criterion) }}</span> <span class="ftitle">{{ f.title }}</span></div>
+  {% for l in f.locations %}<div class="where"><span class="lbl">Где:</span> {{ l.ref }}{% if l.quote %} — <q>{{ l.quote }}</q>{% endif %}{% if not l.verified %} <i class="muted">(место указано по требованию)</i>{% endif %}</div>{% endfor %}
+  <div><span class="lbl">Проблема:</span> {{ f.problem }}</div>
+  <div><span class="lbl">Рекомендация:</span> {{ f.recommendation }}</div>
+  <div class="muted small">{{ csource(f.criterion) }} · {{ "правило" if f.source == "rule" else f.source }}{% if f.requirement_ids %} · {{ f.requirement_ids | join(", ") }}{% endif %}</div>
+</div>
+{%- endmacro -%}
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Отчёт SpecLens AI — {{ r.passport.document_name }}</title>
+<style>
+:root{--ink:#1c1b19;--muted:#6b6963;--line:#e3e0d8;--bg:#fff;--soft:#f6f5f1;--red:#a32d2d;--redbg:#fcebeb;--amb:#854f0b;--ambbg:#faeeda;--grn:#3b6d11;--grnbg:#eaf3de;--acc:#185fa5}
+*{box-sizing:border-box}body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);margin:0;line-height:1.55;font-size:13.5px}
+.wrap{max-width:1000px;margin:0 auto;padding:32px 28px}
+h1{font-size:24px;font-weight:600;margin:0 0 4px}h2{font-size:18px;font-weight:600;margin:32px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}h3{font-size:15px;font-weight:600;margin:22px 0 6px}
+.muted{color:var(--muted)}.small{font-size:12px}
+table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:12.5px}th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}th{background:var(--soft);font-weight:600}
+.hero{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.tile{background:var(--soft);border-radius:8px;padding:10px 12px}.tile .k{font-size:11.5px;color:var(--muted)}.tile .v{font-size:20px;font-weight:600}
+.verdict{border-radius:8px;padding:12px 14px;margin:14px 0;font-weight:600}.verdict.no{background:var(--redbg);color:var(--red)}.verdict.yes{background:var(--grnbg);color:var(--grn)}.verdict.part{background:var(--ambbg);color:var(--amb)}
+.sev{font-size:11px;padding:1px 7px;border-radius:5px;font-weight:600;white-space:nowrap}.sev.critical{background:var(--redbg);color:var(--red)}.sev.major{background:var(--ambbg);color:var(--amb)}.sev.minor{background:var(--soft);color:var(--muted)}
+.finding{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:0 6px 6px 0;padding:8px 12px;margin:8px 0;break-inside:avoid}.finding.critical{border-left-color:var(--red)}.finding.major{border-left-color:#ba7517}.finding>div{margin:2px 0}
+.fhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.crit{font-size:11.5px;color:var(--acc)}.ftitle{font-weight:600}.lbl{color:var(--muted)}
+q{font-style:italic}q:before{content:"«"}q:after{content:"»"}
+blockquote{margin:6px 0;padding:6px 12px;background:var(--soft);border-left:3px solid var(--line)}
+.checks{font-size:12px;color:var(--muted);margin:4px 0}code{font-family:Consolas,monospace;font-size:12px;background:var(--soft);padding:0 4px;border-radius:3px}
+.req{break-inside:avoid-page}
+@media print{.wrap{padding:0}h2{break-after:avoid}h3{break-after:avoid}}
+</style></head><body><div class="wrap">
+<div class="muted small">SpecLens AI · отчёт о статической проверке требований · ISO/IEC/IEEE 29148:2018, IEEE Std 830-1998</div>
+<h1>Отчёт о проверке: «{{ r.passport.document_name }}»</h1>
+<div class="muted">{{ status_label }} · {{ fmt_dt(r.passport.run_started) }}</div>
+{% if r.verdict %}{% set vcls = "yes" if r.verdict.ready_for_development and r.verdict.ready_for_testing else ("part" if r.verdict.ready_for_development or r.verdict.ready_for_testing else "no") %}
+<div class="verdict {{ vcls }}">Вердикт: {{ r.verdict.label }}</div>{% endif %}
+{% if r.status != "unreadable" %}
+<div class="hero">
+<div class="tile"><div class="k">Требований</div><div class="v">{{ r.requirements | length }}</div></div>
+<div class="tile"><div class="k">Дефектов</div><div class="v">{{ r.findings | length }}</div></div>
+<div class="tile"><div class="k">Критичных</div><div class="v" style="color:var(--red)">{{ r.count("critical") }}</div></div>
+<div class="tile"><div class="k">Экономия времени</div><div class="v" style="font-size:13px;font-weight:500">{{ saved }}</div></div>
+</div>{% endif %}
+
+<h2>1. Паспорт прогона</h2>
+<table>
+<tr><th style="width:28%">Документ</th><td>{{ r.passport.document_name }}</td></tr>
+<tr><th>Путь</th><td><code>{{ r.passport.document_path }}</code></td></tr>
+<tr><th>Формат / способ чтения</th><td>{{ r.passport.document_format }}{% if r.passport.extracted_by %} / {{ r.passport.extracted_by }}{% endif %}</td></tr>
+<tr><th>SHA-256 документа</th><td><code>{{ r.passport.document_sha256 }}</code></td></tr>
+<tr><th>Дата и время прогона</th><td>{{ fmt_dt(r.passport.run_started) }}</td></tr>
+<tr><th>Длительность</th><td>{{ fmt_duration(r.passport.duration_sec) }}</td></tr>
+<tr><th>Модель</th><td>{{ r.passport.provider }} / <code>{{ r.passport.model }}</code></td></tr>
+<tr><th>Версия агента</th><td><code>{{ r.passport.agent_version }}</code></td></tr>
+<tr><th>Обращений к модели</th><td>{{ r.passport.llm_calls }} (токенов: вход {{ r.passport.tokens_in }}, выход {{ r.passport.tokens_out }})</td></tr>
+</table>
+{% if r.diagnostics %}<h3>Диагностика чтения документа</h3>
+<table><tr><th>Уровень</th><th>Код</th><th>Сообщение</th></tr>
+{% for d in r.diagnostics %}<tr><td>{{ {"info": "инфо", "warning": "предупреждение", "error": "ошибка"}[d.level.value] }}</td><td><code>{{ d.code }}</code></td><td>{{ d.message }}</td></tr>{% endfor %}</table>{% endif %}
+
+{% if r.status == "unreadable" %}
+<h2>Итог</h2><p><b>{{ r.verdict.label }}.</b> {{ r.verdict.rationale }}</p>
+<ol>{% for x in r.verdict.fix_first %}<li>{{ x }}</li>{% endfor %}</ol>
+{% else %}
+<h2>2. Как агент нарезал требования</h2>
+<p>Выделено требований: <b>{{ r.requirements | length }}</b>. Если в документе номера не было, агент присвоил свой идентификатор и сохранил цитату.</p>
+<table><tr><th>ID в отчёте</th><th>ID в документе</th><th>Тип</th><th>Место</th><th>Краткая формулировка</th></tr>
+{% for q in r.requirements %}<tr><td><a href="#{{ q.id }}">{{ q.id }}</a></td><td>{{ q.doc_id or "—" }}</td><td>{{ kind_ru(q.kind) }}</td><td>{{ q.location.ref }}</td><td>{{ q.summary }}<div class="muted small"><q>{{ q.location.quote | truncate(180) }}</q></div></td></tr>{% endfor %}
+</table>
+
+<h2>3. Проверка каждого требования</h2>
+<p class="muted small">Критерии ISO/IEC/IEEE 29148 §5.2.5. Обозначения: ✅ соответствует · ⚠️ есть замечания · ❌ нарушено · — не применимо.</p>
+{% for q in r.requirements %}{% set rv = r.review_for(q.id) %}
+<div class="req" id="{{ q.id }}">
+<h3>{{ q.id }}{% if q.doc_id %} ({{ q.doc_id }}){% endif %} — {{ q.summary }}</h3>
+<blockquote><q>{{ q.location.quote }}</q><div class="muted small">{{ q.location.ref }}</div></blockquote>
+{% if rv %}{% set bad = rv.checks | selectattr("status.value", "in", ["warn", "fail"]) | list %}{% set good = rv.checks | rejectattr("status.value", "in", ["warn", "fail"]) | list %}
+{% if good %}<div class="checks">{% for c in good %}{{ c.status.mark }} {{ cname(c.criterion) }}{{ " · " if not loop.last }}{% endfor %}</div>{% endif %}
+{% if bad %}<table><tr><th style="width:24%">Критерий</th><th style="width:18%">Оценка</th><th>Комментарий</th></tr>
+{% for c in bad %}<tr><td>{{ cname(c.criterion) }}</td><td>{{ c.status.mark }} {{ c.status.ru }}</td><td>{{ c.comment }}</td></tr>{% endfor %}</table>{% endif %}{% endif %}
+{% for f in detailed[q.id] %}{{ finding_block(f) }}{% endfor %}
+{% if referenced[q.id] %}<div class="small">Также затрагивают: {% for f in referenced[q.id] %}<a href="#{{ f.id }}">{{ f.id }}</a> ({{ f.title }}){{ ", " if not loop.last }}{% endfor %}</div>{% endif %}
+{% if not detailed[q.id] and not referenced[q.id] %}<div class="muted small">Дефектов не обнаружено.</div>{% endif %}
+</div>{% endfor %}
+
+<h2>4. Проверка всего набора требований</h2>
+<table><tr><th>Критерий</th><th>Основание</th><th>Оценка</th><th>Комментарий</th><th>Дефекты</th></tr>
+{% for s in r.set_checks %}<tr><td>{{ cname(s.criterion) }}</td><td class="small">{{ csource(s.criterion) }}</td><td>{{ s.status.mark }} {{ s.status.ru }}</td><td class="small">{{ s.comment }}</td><td>{% for i in s.finding_ids %}<a href="#{{ i }}">{{ i }}</a>{{ ", " if not loop.last }}{% else %}—{% endfor %}</td></tr>{% endfor %}
+</table>
+<h3>Дефекты уровня набора</h3>
+{% for f in set_findings %}{{ finding_block(f) }}{% else %}<p class="muted">Дефектов уровня набора не обнаружено.</p>{% endfor %}
+
+<h2>5. Сводка</h2>
+<table>
+<tr><th style="width:50%">Выделено требований</th><td>{{ r.requirements | length }}</td></tr>
+<tr><th>Требований с дефектами</th><td>{{ r.requirements_with_issues }}</td></tr>
+<tr><th>Нарушений всего</th><td>{{ r.findings | length }}</td></tr>
+<tr><th>Критичных / серьёзных / незначительных</th><td>{{ r.count("critical") }} / {{ r.count("major") }} / {{ r.count("minor") }}</td></tr>
+<tr><th>Отклонено верификатором (ложные и дубли)</th><td>{{ r.rejected_findings }}</td></tr>
+</table>
+<h3>Критичные дефекты</h3>
+<ul>{% for f in r.critical %}<li><a href="#{{ f.id }}"><b>{{ f.id }}</b></a> {{ f.title }} — {{ cname(f.criterion) }}; {{ f.locations[0].ref if f.locations else "" }}</li>{% else %}<li class="muted">Критичных дефектов нет.</li>{% endfor %}</ul>
+
+<h2>6. Итог</h2>
+<p><b>{{ r.verdict.label }}.</b></p>
+<ul><li>Начинать разработку: <b>{{ "да" if r.verdict.ready_for_development else "нет" }}</b></li>
+<li>Начинать тестирование: <b>{{ "да" if r.verdict.ready_for_testing else "нет" }}</b></li></ul>
+<p>{{ r.verdict.rationale }}</p>
+<p><b>Что исправить в первую очередь:</b></p>
+<ol>{% for x in r.verdict.fix_first %}<li>{{ x }}</li>{% endfor %}</ol>
+{% endif %}
+<p class="muted small" style="margin-top:32px;border-top:1px solid var(--line);padding-top:10px">Сформировано агентом SpecLens AI {{ r.passport.agent_version }}. Гибридная проверка: детерминированные правила + LLM-скилы по ISO/IEC/IEEE 29148 и IEEE 830; каждая цитата сверена с исходным текстом; замечания прошли независимую верификацию.</p>
+</div></body></html>

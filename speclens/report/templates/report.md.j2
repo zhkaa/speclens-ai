@@ -1,0 +1,154 @@
+{%- macro finding_block(f) -%}
+**{{ f.id }} · {{ f.severity.ru }} · {{ cname(f.criterion) }}** — {{ f.title }}
+
+{% for l in f.locations -%}
+- **Где:** {{ l.ref }}{% if l.quote %} — «{{ l.quote | inline }}»{% endif %}{% if not l.verified %} _(цитата не найдена дословно, место указано по требованию)_{% endif %}
+{% endfor -%}
+- **Проблема:** {{ f.problem | inline }}
+- **Рекомендация:** {{ f.recommendation | inline }}
+{%- if f.requirement_ids | length > 1 %}
+- **Затронутые требования:** {{ f.requirement_ids | join(", ") }}
+{%- endif %}
+- **Основание:** {{ csource(f.criterion) }}; источник: {{ "детерминированное правило" if f.source == "rule" else "LLM, " ~ f.source[4:] }}
+{%- endmacro -%}
+# Отчёт о проверке требований: «{{ r.passport.document_name }}»
+
+> Сформирован агентом **SpecLens AI** автоматически. {{ status_label }}.
+> Проверка по ISO/IEC/IEEE 29148:2018 (п. 5.2.5, 5.2.6) и IEEE Std 830-1998 (п. 4.3).
+
+{% if r.verdict -%}
+**Вердикт: {{ r.verdict.label }}.** Требований: {{ r.requirements | length }}, дефектов: {{ r.findings | length }} (критичных — {{ r.count("critical") }}, серьёзных — {{ r.count("major") }}, незначительных — {{ r.count("minor") }}).
+{%- endif %}
+
+## 1. Паспорт прогона
+
+| Параметр | Значение |
+| --- | --- |
+| Документ | {{ r.passport.document_name | cell }} |
+| Путь | `{{ r.passport.document_path | cell }}` |
+| Формат / способ чтения | {{ r.passport.document_format }}{% if r.passport.extracted_by %} / {{ r.passport.extracted_by | cell }}{% endif %} |
+| SHA-256 документа | `{{ r.passport.document_sha256 }}` |
+| Дата и время прогона | {{ fmt_dt(r.passport.run_started) }} |
+| Длительность | {{ fmt_duration(r.passport.duration_sec) }} |
+| Модель | {{ r.passport.provider }} / `{{ r.passport.model }}` |
+| Версия агента | `{{ r.passport.agent_version }}` |
+| Обращений к модели | {{ r.passport.llm_calls }} (токенов: вход {{ r.passport.tokens_in }}, выход {{ r.passport.tokens_out }}) |
+| Экономия времени | {{ saved }} |
+{% if r.diagnostics %}
+### Диагностика чтения документа
+
+| Уровень | Код | Сообщение |
+| --- | --- | --- |
+{% for d in r.diagnostics -%}
+| {{ {"info": "ℹ️ инфо", "warning": "⚠️ предупреждение", "error": "❌ ошибка"}[d.level.value] }} | `{{ d.code }}` | {{ d.message | cell }} |
+{% endfor %}
+{%- endif %}
+{% if r.status == "unreadable" %}
+## Итог
+
+**{{ r.verdict.label }}.** {{ r.verdict.rationale }}
+
+{% for x in r.verdict.fix_first -%}
+{{ loop.index }}. {{ x }}
+{% endfor %}
+{%- else %}
+## 2. Как агент нарезал требования
+
+Всего выделено требований: **{{ r.requirements | length }}**. Если в документе не было номера, агент присвоил свой идентификатор и сохранил цитату.
+
+| ID в отчёте | ID в документе | Тип | Место | Краткая формулировка | Цитата |
+| --- | --- | --- | --- | --- | --- |
+{% for q in r.requirements -%}
+| {{ q.id }} | {{ q.doc_id or "—" }} | {{ kind_ru(q.kind) }} | {{ q.location.ref | cell }} | {{ q.summary | cell }} | «{{ q.location.quote | cell | truncate(160) }}» |
+{% endfor %}
+## 3. Проверка каждого требования
+
+Оценка по характеристикам ISO/IEC/IEEE 29148 §5.2.5: {% for c in req_criteria %}{{ c.name }}{{ ", " if not loop.last }}{% endfor %}.
+Обозначения: ✅ соответствует · ⚠️ есть замечания · ❌ нарушено · — не применимо.
+
+{% for q in r.requirements %}{% set rv = r.review_for(q.id) %}
+### {{ q.id }}{% if q.doc_id %} ({{ q.doc_id }}){% endif %} — {{ q.summary }}
+
+> «{{ q.location.quote | inline }}»
+> — {{ q.location.ref }}
+
+{% if rv -%}
+{%- set bad = rv.checks | selectattr("status.value", "in", ["warn", "fail"]) | list -%}
+{%- set good = rv.checks | rejectattr("status.value", "in", ["warn", "fail"]) | list -%}
+{% if good %}{% for c in good %}{{ c.status.mark }} {{ cname(c.criterion) }}{{ " · " if not loop.last }}{% endfor %}
+{% endif %}
+{% if bad -%}
+| Критерий | Оценка | Комментарий |
+| --- | --- | --- |
+{% for c in bad -%}
+| {{ cname(c.criterion) }} | {{ c.status.mark }} {{ c.status.ru }} | {{ c.comment | cell }} |
+{% endfor %}
+{% endif -%}
+{%- endif %}
+{% for f in detailed[q.id] %}
+{{ finding_block(f) }}
+{% endfor -%}
+{% if referenced[q.id] -%}
+Также затрагивают требование: {% for f in referenced[q.id] %}{{ f.id }} ({{ f.title }}){{ ", " if not loop.last }}{% endfor %}.
+{% endif -%}
+{% if not detailed[q.id] and not referenced[q.id] %}
+_Дефектов не обнаружено._
+{% endif %}
+{%- endfor %}
+
+## 4. Проверка всего набора требований
+
+| Критерий | Основание | Оценка | Комментарий | Дефекты |
+| --- | --- | --- | --- | --- |
+{% for s in r.set_checks -%}
+| {{ cname(s.criterion) }} | {{ csource(s.criterion) }} | {{ s.status.mark }} {{ s.status.ru }} | {{ s.comment | cell | truncate(400) }} | {{ s.finding_ids | join(", ") or "—" }} |
+{% endfor %}
+### Дефекты уровня набора
+
+{% for f in set_findings %}
+{{ finding_block(f) }}
+{% else %}
+_Дефектов уровня набора не обнаружено._
+{% endfor %}
+
+## 5. Сводка
+
+| Показатель | Значение |
+| --- | --- |
+| Выделено требований | {{ r.requirements | length }} |
+| Требований с дефектами | {{ r.requirements_with_issues }} |
+| Нарушений всего | {{ r.findings | length }} |
+| Критичных | {{ r.count("critical") }} |
+| Серьёзных | {{ r.count("major") }} |
+| Незначительных | {{ r.count("minor") }} |
+| Отклонено верификатором (ложные срабатывания и дубли) | {{ r.rejected_findings }} |
+
+### Критичные дефекты
+
+{% for f in r.critical -%}
+- **{{ f.id }}** {{ f.title }} — {{ cname(f.criterion) }}; {{ f.locations[0].ref if f.locations else "" }}{% if f.requirement_ids %} ({{ f.requirement_ids | join(", ") }}){% endif %}
+{% else -%}
+_Критичных дефектов нет._
+{% endfor %}
+
+## 6. Итог
+
+**{{ r.verdict.label }}.**
+
+- Начинать разработку: **{{ "да" if r.verdict.ready_for_development else "нет" }}**
+- Начинать тестирование (проектирование тестов): **{{ "да" if r.verdict.ready_for_testing else "нет" }}**
+
+{{ r.verdict.rationale }}
+
+**Что исправить в первую очередь:**
+
+{% for x in r.verdict.fix_first -%}
+{{ loop.index }}. {{ x }}
+{% endfor %}
+{%- endif %}
+
+---
+
+### Приложение. Методика
+
+Агент SpecLens AI выполняет гибридную проверку: детерминированный разбор и правила (размытые формулировки, заглушки, пустые разделы, чек-листы, версионирование, семантика HTTP, единицы измерения) + набор LLM-скилов по критериям ISO/IEC/IEEE 29148 и IEEE 830. Каждая цитата сверяется с исходным текстом; замечания без привязки к тексту отбрасываются. Все замечания проходят независимую верификацию вторым проходом модели.

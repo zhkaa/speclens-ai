@@ -1,0 +1,30 @@
+# Ядро
+pydantic>=2.9
+python-dotenv>=1.0
+typer>=0.12
+rich>=13.7
+jinja2>=3.1
+charset-normalizer>=3.3
+
+# Чтение документов
+pymupdf>=1.25
+python-docx>=1.2
+openpyxl>=3.1
+beautifulsoup4>=4.12
+python-pptx>=1.0
+
+# LLM-провайдеры (используется тот, что выбран в .env)
+google-genai>=1.0
+openai>=1.40
+anthropic>=0.40
+
+# Отчёт в PDF (рендер HTML через Chromium / Microsoft Edge)
+playwright>=1.45
+
+# Веб-интерфейс
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+
+# Тесты
+pytest>=8.0
