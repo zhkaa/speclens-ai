@@ -16,7 +16,6 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
-.claude/
 
 # Материалы питча (готовятся отдельно)
 pitch/
