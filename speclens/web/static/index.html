@@ -4,253 +4,619 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SpecLens AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f6f2;--panel:#fff;--soft:#f1efe8;--ink:#1c1b19;--muted:#6b6963;--faint:#9a978f;--line:#e3e0d8;--acc:#185fa5;--accbg:#e6f1fb;
---red:#a32d2d;--redbg:#fcebeb;--amb:#854f0b;--ambbg:#faeeda;--grn:#3b6d11;--grnbg:#eaf3de;--r:10px}
-@media (prefers-color-scheme:dark){:root{--bg:#161614;--panel:#1f1f1c;--soft:#2a2a26;--ink:#ecebe6;--muted:#a8a59c;--faint:#7c7a73;--line:#34332f;--acc:#85b7eb;--accbg:#0c2c4c;
---red:#f09595;--redbg:#3a1717;--amb:#efb05a;--ambbg:#3a2a0f;--grn:#97c459;--grnbg:#1f2c10}}
-*{box-sizing:border-box}html,body{margin:0;height:100%}
-body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+:root{
+  --paper:#FBFBF8; --desk:#E9ECE8; --ink:#16202E; --graphite:#5C6673; --faint:#98A0A8; --rule:#DADDD6;
+  --marker:#F5DD4E; --marker-soft:rgba(245,221,78,.38); --red:#C2341B; --red-soft:rgba(194,52,27,.10);
+  --amber:#D9A51C; --blue:#2856C9; --blue-soft:rgba(40,86,201,.09); --green:#2F7A4B;
+  --sans:"Onest",system-ui,sans-serif; --serif:"Literata",Georgia,serif;
+}
+*{box-sizing:border-box} html,body{margin:0}
+body{background:var(--desk);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 button,select,input{font:inherit;color:inherit}
-button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
-button:hover{border-color:var(--faint)}button:active{transform:scale(.98)}
-button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-select,input[type=search]{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
-header{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
-.logo{display:flex;align-items:center;gap:8px;font-weight:650;font-size:16px}.logo svg{width:22px;height:22px}
-.sp{flex:1}.muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}
-main{max-width:1280px;margin:0 auto;padding:20px}
-/* upload */
-.hero{max-width:760px;margin:40px auto 0;text-align:center}
-.hero h1{font-size:30px;font-weight:650;margin:0 0 8px;letter-spacing:-.01em}.hero p{color:var(--muted);margin:0 0 24px}
-.drop{display:block;border:1.5px dashed var(--faint);border-radius:16px;background:var(--panel);padding:44px 20px;cursor:pointer;transition:border-color .15s,background .15s}
-.drop.over{border-color:var(--acc);background:var(--accbg)}.drop b{font-size:16px}
-.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-.chip{font-size:11.5px;padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--muted)}
-.row{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px;flex-wrap:wrap}
-.warn{background:var(--ambbg);color:var(--amb);border-radius:8px;padding:10px 12px;margin-top:16px;text-align:left;font-size:13px}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px;text-align:left}
-.feat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}.feat b{display:block;margin-bottom:2px}
-.history{margin-top:28px;text-align:left}.history a{display:flex;gap:10px;padding:8px 10px;border-radius:8px;color:inherit;text-decoration:none;border:1px solid transparent}
-.history a:hover{border-color:var(--line);background:var(--panel)}
-/* progress */
-.prog{max-width:720px;margin:40px auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
-.bar{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin:14px 0 18px}.bar>i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
-.steps{display:grid;gap:6px}.step{display:flex;gap:10px;align-items:center;color:var(--faint)}.step.on{color:var(--ink)}.step.done{color:var(--grn)}
-.dot{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;flex:none;display:grid;place-items:center;font-size:11px}
-.step.on .dot{border-top-color:transparent;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.log{margin-top:16px;max-height:220px;overflow:auto;font:12px/1.6 Consolas,monospace;background:var(--soft);border-radius:8px;padding:10px;color:var(--muted)}
-/* workspace */
-.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-.verdict{font-weight:600;padding:8px 12px;border-radius:8px}.verdict.no{background:var(--redbg);color:var(--red)}.verdict.yes{background:var(--grnbg);color:var(--grn)}.verdict.part{background:var(--ambbg);color:var(--amb)}
-.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}.tile .k{font-size:12px;color:var(--muted)}.tile .v{font-size:22px;font-weight:600}
-.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.phead{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.doc,.list{position:relative}.doc{max-height:calc(100vh - 290px);overflow:auto;font:12.5px/1.65 Consolas,"Cascadia Mono",monospace;padding:8px 0}
-.ln{display:flex;gap:10px;padding:0 12px;white-space:pre-wrap;word-break:break-word;border-left:3px solid transparent}
-.ln .no{color:var(--faint);min-width:30px;text-align:right;user-select:none;flex:none}
-.ln.h{font-weight:700}.ln.critical{background:var(--redbg);border-left-color:var(--red)}.ln.major{background:var(--ambbg);border-left-color:var(--amb)}.ln.minor{background:var(--soft);border-left-color:var(--faint)}
-.ln.focus{outline:2px solid var(--acc);outline-offset:-2px}.ln .tag{margin-left:auto;flex:none;font-size:10.5px;color:var(--muted);cursor:pointer}
-.tabs{display:flex;gap:4px}.tab{border:none;background:none;padding:6px 10px;border-radius:6px;color:var(--muted)}.tab.on{background:var(--soft);color:var(--ink);font-weight:600}
-.list{max-height:calc(100vh - 335px);overflow:auto;padding:10px}
-.f{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:0 8px 8px 0;padding:9px 11px;margin-bottom:8px;cursor:pointer;background:var(--panel)}
-.f.critical{border-left-color:var(--red)}.f.major{border-left-color:var(--amb)}.f.sel{outline:2px solid var(--acc)}
-.f.rej{opacity:.45}.f .t{font-weight:600}.f .p{color:var(--muted);font-size:13px;margin-top:3px}.f .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.f .more{display:none;margin-top:6px;font-size:13px}.f.sel .more{display:block}
-.sev{font-size:11px;padding:1px 7px;border-radius:5px;font-weight:600}.sev.critical{background:var(--redbg);color:var(--red)}.sev.major{background:var(--ambbg);color:var(--amb)}.sev.minor{background:var(--soft);color:var(--muted)}
-.crit{font-size:11.5px;color:var(--acc)}.q{font-style:italic;background:var(--soft);padding:4px 8px;border-radius:6px;margin:4px 0}
-.acts{display:flex;gap:6px;margin-top:8px}.acts button{font-size:12px;padding:4px 9px}
-.fchip{font-size:12px;padding:4px 9px;border-radius:6px}.fchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
-.menu{position:relative}.dd{position:absolute;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px;min-width:290px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.12)}
-.dd a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:7px;color:inherit;text-decoration:none}.dd a:hover{background:var(--soft)}.dd a span{color:var(--muted);font-size:12px;margin-left:auto}
-.ok{color:var(--grn)}.bad{color:var(--red)}
-@media (max-width:900px){.grid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:1fr}.doc,.list{max-height:none}}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+.hidden{display:none!important}
+.sp{flex:1}
+
+/* ---------- кнопки (квадратные, заливка при наведении) ---------- */
+.btn{font:500 14px/1 var(--sans);padding:11px 16px;border:1px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);display:inline-flex;gap:8px;align-items:center;
+  transition:color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out}
+.btn:hover,.btn:focus-visible{background:var(--ink);color:#fff}
+.btn.solid{background:var(--ink);color:#fff}.btn.solid:hover{background:var(--blue);border-color:var(--blue)}
+.btn.ghost{border-color:var(--rule);color:var(--graphite)}.btn.ghost:hover{border-color:var(--red);background:var(--red);color:#fff}
+.btn.sm{font-size:13px;padding:9px 12px}
+select.btn{appearance:none;padding-right:34px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M3 4.5l3 3 3-3' stroke='%2316202E' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center}
+select.btn:hover{background-color:#fff;color:var(--ink)}
+
+/* ---------- шапка ---------- */
+.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:20px;padding:12px 28px;background:var(--desk);border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:17px;color:inherit;text-decoration:none}
+.brand svg{width:26px;height:26px}
+.file{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.file b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34ch}.file span{color:var(--graphite);font-size:13px}
+.seg{display:flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{padding:9px 16px;font-size:14px;color:var(--ink);border-left:1px solid var(--ink);transition:background-color .15s ease-in-out,color .15s ease-in-out}.seg button:first-child{border-left:0}.seg button:hover{background:#fff}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.dl{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:310px;background:#fff;border:1.5px solid var(--ink);border-radius:8px;padding:6px;box-shadow:0 18px 40px -12px rgba(22,32,46,.25);display:none;z-index:40}
+.menu.open{display:block}
+.menu a{display:grid;grid-template-columns:44px 1fr;gap:2px 10px;padding:9px 10px;border-radius:4px;transition:background-color .15s ease-in-out;color:inherit;text-decoration:none}
+.menu a:hover{background:var(--desk)}
+.menu .ext{grid-row:span 2;align-self:center;font-weight:700;font-size:11px;text-align:center;padding:6px 0;border-radius:4px;border:1px solid var(--ink);transition:background-color .15s,color .15s}.menu a:hover .ext{background:var(--ink);color:#fff}
+.menu a small{color:var(--graphite)}
+
+/* ---------- лист бумаги ---------- */
+.sheet{background:var(--paper);border-radius:4px;box-shadow:0 1px 0 var(--rule),0 30px 60px -30px rgba(22,32,46,.35);position:relative}
+h1.serif{font:600 34px/1.15 var(--serif);letter-spacing:-.01em;margin:0 0 10px}
+.lede{color:var(--graphite);font-size:16px;max-width:56ch;margin:0}
+
+/* ---------- экран загрузки ---------- */
+.home{max-width:820px;margin:40px auto 80px;padding:0 20px}
+.home .sheet{padding:48px 56px 40px}
+.drop{display:block;margin:28px 0 18px;border:1.5px dashed var(--ink);border-radius:8px;padding:38px 24px;text-align:center;cursor:pointer;background:#fff;
+  box-shadow:6px 6px 0 var(--rule);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s cubic-bezier(.2,.8,.2,1),background-color .15s}
+.drop:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.drop.over{background:var(--marker-soft);transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.drop b{display:block;font-size:18px;margin-bottom:4px}.drop span{color:var(--graphite)}
+.drop .fmts{margin-top:14px;font-size:13px;color:var(--graphite)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.warn{margin-top:18px;border:1.5px solid var(--amber);background:#FFF8E1;border-radius:8px;padding:12px 14px;font-size:14px}
+.warn a{color:var(--blue)}
+.history{margin-top:28px}
+.history h2{font:600 16px/1.3 var(--sans);margin:0 0 8px}
+.hrow{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;padding:12px 2px;border-top:1px solid var(--rule);color:inherit;text-decoration:none;transition:background-color .15s}
+.hrow:hover{background:#fff}
+.hrow b{font-weight:600}.hrow small{color:var(--graphite)}
+.mini{font-size:12px;font-weight:700;border:1.5px solid currentColor;border-radius:4px;padding:3px 7px;transform:rotate(-2deg)}
+.mini.no{color:var(--red)}.mini.part{color:#9A6B00}.mini.yes{color:var(--green)}
+
+/* ---------- экран проверки ---------- */
+.prog{max-width:720px;margin:48px auto;padding:0 20px}
+.prog .sheet{padding:40px 48px}
+.bar-line{height:4px;background:var(--rule);border-radius:2px;overflow:hidden;margin:22px 0 24px}
+.bar-line i{display:block;height:100%;width:0;background:var(--ink);transition:width .4s}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:center;padding:9px 0;color:var(--faint);border-top:1px solid var(--rule)}
+.steps li:first-child{border-top:0}
+.steps .box{width:18px;height:18px;border:1.5px solid currentColor;border-radius:4px;display:grid;place-items:center}
+.steps li.on{color:var(--ink);font-weight:600}.steps li.on .box{border-color:var(--ink);animation:tick 1s ease-in-out infinite}
+.steps li.done{color:var(--ink)}.steps li.done .box{background:var(--ink);border-color:var(--ink)}
+.steps li.done .box::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+@keyframes tick{50%{transform:rotate(90deg)}}
+.log{margin-top:20px;max-height:200px;overflow:auto;font-size:13px;color:var(--graphite);border-top:1px solid var(--rule);padding-top:12px}
+.log div{padding:2px 0}
+.err{margin-top:18px;border:1.5px solid var(--red);background:#FDF1EE;border-radius:8px;padding:12px 14px}
+
+/* ---------- отчёт: раскладка ---------- */
+.stage{display:grid;grid-template-columns:56px minmax(0,780px) minmax(320px,420px);gap:0 28px;justify-content:center;padding:28px 28px 80px}
+.stage.solo{grid-template-columns:minmax(0,980px)}
+.stage.solo .map,.stage.solo .margin{display:none}
+.stage.bare{grid-template-columns:minmax(0,820px)}.stage.bare .map,.stage.bare .margin,.stage.bare .doc{display:none}.stage.bare .cover{border-bottom:0}
+.map{position:sticky;top:96px;height:calc(100vh - 130px);display:flex;flex-direction:column;align-items:center;gap:10px}
+.map .track{position:relative;flex:1;width:14px;border-radius:7px;background:#fff;border:1px solid var(--rule)}
+.map .tick{position:absolute;left:2px;right:2px;height:4px;border-radius:2px;cursor:pointer}
+.map .tick.critical{background:var(--red)}.map .tick.major{background:var(--amber)}.map .tick.minor{background:var(--blue);opacity:.55}
+.map .view{position:absolute;left:-4px;right:-4px;border:1.5px solid var(--ink);border-radius:5px;pointer-events:none}
+.map small{writing-mode:vertical-rl;transform:rotate(180deg);color:var(--faint);font-size:12px}
+
+/* титул отчёта */
+.cover{padding:44px 56px 36px;border-bottom:1px solid var(--rule);position:relative}
+.cover h1{font:600 30px/1.15 var(--serif);letter-spacing:-.01em;margin:0 0 6px;max-width:15em}
+.cover .sub{color:var(--graphite);margin:0 0 28px;max-width:52ch}
+.stamp{--c:var(--red);position:absolute;top:34px;right:40px;transform:rotate(-4deg);border:3px solid var(--c);color:var(--c);border-radius:10px;padding:10px 16px 8px;text-align:center;
+  font-weight:700;line-height:1.1;mix-blend-mode:multiply;background:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,var(--c) 5%,transparent) 3px 4px);
+  animation:press .5s cubic-bezier(.2,1.4,.4,1) .15s both}
+.stamp.part{--c:#B07A00}.stamp.yes{--c:var(--green)}
+.stamp b{display:block;font-size:19px;letter-spacing:.02em}
+.stamp span{display:block;font-size:12px;font-weight:600;margin-top:4px;opacity:.85}
+@keyframes press{from{transform:rotate(-4deg) scale(1.6);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}
+.tally{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:0 40px;margin-bottom:28px}
+.tally div{display:flex;flex-direction:column}
+.tally b{font:600 34px/1 var(--serif)}.tally span{color:var(--graphite);font-size:13px;margin-top:6px}
+.tally .c b{color:var(--red)}
+.fix h2,.diag h2{font:600 17px/1.3 var(--sans);margin:0 0 10px}
+.fix ol{margin:0;padding:0;list-style:none;counter-reset:f}
+.fix li{counter-increment:f;display:grid;grid-template-columns:28px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--rule);font-size:14.5px}
+.fix li::before{content:counter(f);font:600 15px/1.4 var(--serif);color:var(--red)}
+.ref{font:600 12px/1 var(--sans);color:var(--ink);border:1px solid var(--ink);border-radius:4px;padding:4px 6px;margin-left:2px;vertical-align:1px;transition:background-color .15s,color .15s}.ref:hover{background:var(--ink);color:#fff}
+.saved{margin-top:22px;font-size:13.5px;color:var(--graphite)}.saved b{color:var(--ink)}
+.diag{margin:0 0 24px;border:1.5px solid var(--amber);border-radius:8px;padding:12px 16px;background:#FFF8E1}
+.diag.bad{border-color:var(--red);background:#FDF1EE}
+.diag ul{margin:0;padding-left:18px;font-size:14px}
+
+/* текст документа */
+.doc{padding:28px 0 48px;font:16px/1.75 var(--serif)}
+.ln{display:grid;grid-template-columns:56px 1fr;padding-right:48px;position:relative;scroll-margin-top:140px}
+.ln .no{font:12px/1.75rem var(--sans);color:var(--faint);text-align:right;padding-right:16px;font-variant-numeric:tabular-nums;user-select:none}
+.ln .tx{white-space:pre-wrap;word-break:break-word;min-height:1.75em}
+.ln.h1 .tx{font:600 24px/1.4 var(--serif);padding-top:14px}.ln.h2 .tx{font:600 20px/1.5 var(--serif);padding-top:12px}
+.ln.h3 .tx,.ln.h4 .tx{font:600 16.5px/1.6 var(--sans);padding-top:8px}
+.ln.tb .tx{font:13.5px/1.7 var(--sans);color:#33404F}
+.ln.rule .tx{color:transparent;border-bottom:1px solid var(--rule);height:.9em;min-height:0}
+mark{background:none;color:inherit;padding:1px 0;border-radius:2px;cursor:pointer;transition:background .15s}
+mark.minor{text-decoration:underline dotted var(--blue);text-underline-offset:4px}
+mark.major{background:linear-gradient(transparent 55%,var(--marker-soft) 55%)}
+mark.critical{background:var(--red-soft);box-shadow:inset 0 -2px 0 var(--red)}
+.ln.focus mark,.ln.focus .tx{background:var(--marker)!important;box-shadow:none}
+.ln .pin{position:absolute;right:14px;top:.3em;font:700 11px/20px var(--sans);color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;cursor:pointer}
+.pin.critical{background:var(--red)}.pin.major{background:#B8860B}.pin.minor{background:var(--blue)}
+
+/* страницы «Требования» и «Набор» */
+.page{padding:40px 48px 48px}
+.page h1{font:600 26px/1.2 var(--serif);margin:0 0 6px}
+.page .sub{color:var(--graphite);margin:0 0 24px}
+table.list{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed}
+table.list col.c-id{width:76px}table.list col.c-doc{width:96px}table.list col.c-kind{width:118px}table.list col.c-f{width:128px}
+table.list th{text-align:left;font-weight:600;color:var(--graphite);font-size:12.5px;padding:8px 10px;border-bottom:1.5px solid var(--ink)}
+table.list td{padding:10px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.list tr.click{cursor:pointer;transition:background-color .15s}table.list tr.click:hover{background:#fff}
+table.list q{font:italic 13.5px/1.5 var(--serif);color:var(--graphite);display:block;margin-top:4px}
+table.list q::before{content:"«"}table.list q::after{content:"»"}
+.kind{font-size:12px;color:var(--graphite);white-space:nowrap}
+.marks{display:flex;gap:4px;flex-wrap:wrap}
+.crit-row{display:grid;grid-template-columns:22px 220px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--rule)}
+.crit-row .st{margin-top:5px}
+.crit-row small{display:block;color:var(--graphite);font-size:12.5px}
+.crit-row p{margin:0;font-size:14.5px}
+
+/* поля с замечаниями */
+.margin{position:relative}
+.mhead{position:sticky;top:var(--barh,62px);z-index:10;background:var(--desk);padding:12px 0 14px;margin-right:-14px;padding-right:14px}
+.mpanel{background:#fff;border:1.5px solid var(--ink);border-radius:8px;padding:12px 14px;box-shadow:4px 4px 0 var(--ink)}
+.mhead h2{font:600 16px/1.3 var(--sans);margin:0 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--rule);background:#fff;border-radius:4px;padding:7px 12px;font-size:13px;color:var(--graphite);display:flex;gap:6px;align-items:center;transition:background-color .15s ease-in-out,color .15s ease-in-out,border-color .15s ease-in-out}.chip:hover{border-color:var(--ink);color:var(--ink)}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.notes{position:relative}
+.setbox{background:#fff;border:1.5px solid var(--ink);border-radius:8px;padding:14px 16px;margin:0 0 18px;box-shadow:4px 4px 0 var(--rule)}
+.setbox h2{font:600 15px/1.3 var(--sans);margin:0 0 8px}
+.setbox ul{list-style:none;margin:0;padding:0}
+.setbox li{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--rule);font-size:13.5px}
+.setbox li:first-child{border-top:0}
+.st{width:10px;height:10px;border-radius:50%;display:inline-block}
+.st{flex:none}.st.s-fail{background:var(--red)}.st.s-warn{background:var(--amber)}.st.s-ok{background:var(--green)}.st.s-na{background:var(--faint)}
+.setbox li small{color:var(--graphite)}
+
+/* 3D-карточка замечания */
+.note{--s:var(--blue);
+  --edge:1px 1px 0 var(--s),2px 2px 0 var(--s),3px 3px 0 var(--s),4px 4px 0 var(--s),5px 5px 0 var(--s),6px 6px 0 var(--s);
+  --edge-up:1px 1px 0 var(--s),2px 2px 0 var(--s),3px 3px 0 var(--s),4px 4px 0 var(--s),5px 5px 0 var(--s),6px 6px 0 var(--s),7px 7px 0 var(--s),8px 8px 0 var(--s),9px 9px 0 var(--s);
+  --edge-down:1px 1px 0 var(--s),2px 2px 0 var(--s);
+  position:absolute;left:0;right:10px;background:#fff;border-radius:8px;padding:13px 15px 14px;border:1.5px solid var(--ink);cursor:pointer;
+  box-shadow:var(--edge),18px 26px 34px -16px rgba(22,32,46,.38);
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translate(var(--lift,0px),var(--lift,0px));
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.note.critical{--s:var(--red)}.note.major{--s:#E0AE1E}
+.note:hover{--lift:-3px;box-shadow:var(--edge-up),24px 34px 40px -16px rgba(22,32,46,.42)}
+.note:active{--lift:4px;--rx:0deg;--ry:0deg;box-shadow:var(--edge-down),6px 10px 16px -10px rgba(22,32,46,.3);transition-duration:.08s}
+.note.open{z-index:4;--lift:-3px;box-shadow:var(--edge-up),24px 34px 40px -16px rgba(22,32,46,.42)}
+.note .lead{position:absolute;left:-30px;width:29px;pointer-events:none;border-bottom:1.5px dashed var(--s);transition:opacity .15s}
+.note .lead.bent{border-left:1.5px dashed var(--s)}
+.note .lead:not(.bent){height:0!important;top:20px!important}
+.note .dot{position:absolute;left:-34.5px;width:9px;height:9px;border-radius:2px;background:var(--s);pointer-events:none;transition:opacity .15s}
+.note.under .lead,.note.under .dot{opacity:0}
+.note .meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--graphite)}
+.note .meta b{color:var(--ink);font-size:13px}
+.note .meta .sep{width:1px;height:12px;background:var(--rule)}
+.sev{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:12.5px;color:var(--ink)}
+.sev svg{width:14px;height:14px;flex:none;display:block}
+.chip[aria-pressed=true] .sev{color:#fff}
+.note h3{font:600 15px/1.35 var(--sans);margin:4px 0 0}
+.note:not(.open):not(.stack){padding-top:10px;padding-bottom:10px}
+.note:not(.open) h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.note p{margin:6px 0 0;color:var(--graphite);font-size:13.5px;line-height:1.45;display:none}.note.open p{display:block}
+.note.stack{padding-bottom:6px}.note.stack .meta{margin-bottom:4px}
+.note .item{margin:0 -15px;padding:8px 15px;border-top:1px solid var(--rule);cursor:pointer;transition:background-color .15s ease-in-out}
+.note .item:hover,.note .item.on{background:var(--paper)}
+.note .irow{display:grid;grid-template-columns:14px auto 1fr;gap:8px;align-items:start;font-size:13.5px;line-height:1.35}
+.note .irow svg{width:14px;height:14px;margin-top:2px}
+.note .irow b{font-size:12.5px;color:var(--graphite);font-weight:600;padding-top:1px}
+.note .irow .it{font-weight:600;color:var(--ink)}
+.note .item p{display:block;margin:8px 0 0 22px}.note .item .more{margin-left:22px}
+.note .more{display:none;margin-top:10px;border-top:1px solid var(--rule);padding-top:10px;cursor:auto}
+.note.open .more{display:block;animation:unfold .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes unfold{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.note blockquote{margin:0 0 8px;padding:6px 10px;font:italic 14px/1.5 var(--serif);background:var(--paper);border-radius:6px}
+.note .fixline{font-size:13.5px}.note .fixline b{color:var(--green)}
+.note .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.note .state{font-size:12px;font-weight:600;border-radius:4px;padding:2px 6px;margin-left:6px}
+.state.ok{color:var(--green);border:1px solid var(--green)}.state.rej{color:var(--graphite);border:1px solid var(--faint)}
+.note.rejected h3,.item.rejected .it{text-decoration:line-through;color:var(--faint)}
+.empty{color:var(--graphite);font-size:14px;padding:12px 2px}
+
+@media (prefers-reduced-motion:reduce){.note,.btn,.drop{transition:none}.note.open .more,.stamp{animation:none}.steps li.on .box{animation:none}}
+@media (max-width:1100px){
+  table.list col.hide-sm{visibility:collapse}table.list col.c-doc{width:70px}table.list col.c-f{width:84px}
+  .bar{flex-wrap:wrap;padding:10px 16px;gap:10px}.seg{order:5;width:100%}.seg button{flex:1}.file span{display:none}
+  .stage{grid-template-columns:minmax(0,1fr);padding:16px}.map{display:none}.notes{display:flex;flex-direction:column;gap:12px;height:auto!important}
+  .note{position:static}.note .lead,.note .dot{display:none}.mhead{position:static;margin:0;padding-right:0}
+  .cover,.page,.home .sheet,.prog .sheet{padding:28px 20px}.stamp{position:static;display:inline-block;margin-bottom:16px}
+  .tally{grid-template-columns:repeat(2,auto);gap:16px 32px}.crit-row{grid-template-columns:22px 1fr}.crit-row p{grid-column:2}
+  table.list .hide-sm{display:none}
+}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6M11 8v6"/></svg>SpecLens AI</div>
-  <span class="muted small">ревью требований · ISO/IEC/IEEE 29148 · IEEE 830</span>
+<header class="bar">
+  <a class="brand" href="/" id="home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="9.5" stroke="#16202E" stroke-width="2.4"/><path d="M21 21l7 7" stroke="#16202E" stroke-width="2.8" stroke-linecap="round"/><path d="M9.5 14.5h9" stroke="#C2341B" stroke-width="2.4" stroke-linecap="round"/><path d="M9.5 10.5h6" stroke="#2856C9" stroke-width="2.4" stroke-linecap="round"/></svg>SpecLens</a>
+  <div class="file hidden" id="fileInfo"><b id="fname"></b><span id="fmeta"></span></div>
   <div class="sp"></div>
-  <select id="prov" title="Провайдер LLM"></select>
-  <button id="homeBtn" class="hidden">Новая проверка</button>
+  <div class="seg hidden" role="group" aria-label="Режим просмотра" id="seg">
+    <button aria-pressed="true" data-v="doc">Документ</button><button aria-pressed="false" data-v="reqs">Требования</button><button aria-pressed="false" data-v="set">Набор</button>
+  </div>
+  <select class="btn sm" id="prov" title="Модель для проверки" aria-label="Модель для проверки"></select>
+  <button class="btn sm hidden" id="newBtn">Новая проверка</button>
+  <div class="dl hidden" id="dl"><button class="btn solid sm" id="dlb" aria-haspopup="menu" aria-expanded="false">Скачать отчёт <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
+    <div class="menu" id="menu" role="menu">
+      <a role="menuitem" data-f="pdf"><span class="ext">PDF</span><b>Отчёт для жюри</b><small>Готов к печати и пересылке</small></a>
+      <a role="menuitem" data-f="docx-review"><span class="ext">DOCX</span><b>Документ с правками</b><small>Ваше ТЗ с комментариями ревьюера</small></a>
+      <a role="menuitem" data-f="docx"><span class="ext">DOCX</span><b>Отчёт в Word</b><small>Можно редактировать</small></a>
+      <a role="menuitem" data-f="xlsx"><span class="ext">XLSX</span><b>Реестр дефектов</b><small>Для Jira и тестировщиков</small></a>
+      <a role="menuitem" data-f="md"><span class="ext">MD</span><b>Markdown</b><small>Для репозитория</small></a>
+      <a role="menuitem" data-f="html"><span class="ext">HTML</span><b>Веб-страница</b><small>Открывается в любом браузере</small></a>
+      <a role="menuitem" data-f="json"><span class="ext">JSON</span><b>Данные проверки</b><small>Для CI и интеграций</small></a>
+      <a role="menuitem" data-f="zip"><span class="ext">ZIP</span><b>Всё сразу</b><small>Все форматы одним архивом</small></a>
+    </div></div>
 </header>
-<main>
-  <!-- 1. загрузка -->
-  <section id="vUpload">
-    <div class="hero">
-      <h1>Проверка требований до разработки</h1>
-      <p>Загрузите ТЗ — агент найдёт двусмысленности, противоречия, пропуски и непроверяемые формулировки, привяжет каждый дефект к цитате и выдаст отчёт.</p>
-      <label class="drop" id="drop">
-        <input type="file" id="file" hidden>
-        <b>Перетащите документ сюда</b><div class="muted">или нажмите, чтобы выбрать файл</div>
-        <div class="chips"><span class="chip">PDF</span><span class="chip">DOCX</span><span class="chip">MD</span><span class="chip">TXT</span><span class="chip">HTML</span><span class="chip">XLSX</span><span class="chip">PPTX</span><span class="chip">RTF</span><span class="chip">PNG / JPG (скан)</span></div>
-      </label>
-      <div class="row"><button id="sampleBtn">Проверить пример ТЗ хакатона</button></div>
-      <div id="keyWarn" class="warn hidden"></div>
-      <div class="features">
-        <div class="feat"><b>Гибридный анализ</b><span class="muted small">Детерминированные правила + LLM-скилы по критериям ISO 29148 и IEEE 830.</span></div>
-        <div class="feat"><b>Без галлюцинаций</b><span class="muted small">Каждая цитата сверяется с текстом, замечания проходят независимую верификацию.</span></div>
-        <div class="feat"><b>Отчёт в любом формате</b><span class="muted small">PDF, DOCX, документ с комментариями, Markdown, XLSX, JSON.</span></div>
-      </div>
-      <div class="history" id="history"></div>
-    </div>
-  </section>
 
-  <!-- 2. прогресс -->
-  <section id="vProgress" class="hidden">
-    <div class="prog">
-      <div style="display:flex;justify-content:space-between;align-items:center"><b id="pTitle">Проверка документа</b><span class="muted small" id="pPct">0%</span></div>
-      <div class="bar"><i id="pBar"></i></div>
-      <div class="steps" id="steps"></div>
-      <div class="log" id="log"></div>
-    </div>
-  </section>
+<!-- 1. загрузка -->
+<section class="home" id="vHome">
+  <div class="sheet">
+    <h1 class="serif">Проверка требований до разработки</h1>
+    <p class="lede">Загрузите ТЗ. Агент разберёт каждое требование по ISO/IEC/IEEE 29148 и IEEE 830, найдёт двусмысленности, противоречия и пропуски, привяжет каждое замечание к строке документа и выдаст отчёт.</p>
+    <label class="drop" id="drop" tabindex="0">
+      <input type="file" id="file" hidden>
+      <b>Перетащите документ сюда</b><span>или нажмите, чтобы выбрать файл</span>
+      <div class="fmts">PDF, DOCX, Markdown, TXT, HTML, XLSX, PPTX, RTF, сканы PNG и JPG — до 30 МБ</div>
+    </label>
+    <div class="actions"><button class="btn solid" id="sampleBtn">Проверить пример ТЗ хакатона</button><span class="muted" style="color:var(--graphite);font-size:13.5px">Документ «Уведомление о расходах по карте»</span></div>
+    <div class="warn hidden" id="keyWarn"></div>
+    <div class="history" id="history"></div>
+  </div>
+</section>
 
-  <!-- 3. отчёт -->
-  <section id="vReport" class="hidden">
-    <div class="top">
-      <div><div style="font-size:18px;font-weight:650" id="rName"></div><div class="muted small" id="rMeta"></div></div>
-      <div class="sp"></div>
-      <div id="rVerdict" class="verdict"></div>
-      <div class="menu"><button class="primary" id="dlBtn">Скачать отчёт ▾</button>
-        <div class="dd hidden" id="dd">
-          <a data-f="pdf">PDF<span>для жюри и печати</span></a>
-          <a data-f="docx">DOCX<span>отчёт в Word</span></a>
-          <a data-f="docx-review">DOCX с комментариями<span>замечания на тексте ТЗ</span></a>
-          <a data-f="md">Markdown<span>для GitHub</span></a>
-          <a data-f="html">HTML<span>веб-страница</span></a>
-          <a data-f="xlsx">XLSX<span>реестр дефектов</span></a>
-          <a data-f="json">JSON<span>для CI и интеграций</span></a>
-          <a data-f="zip">Всё архивом<span>ZIP</span></a>
-        </div></div>
+<!-- 2. ход проверки -->
+<section class="prog hidden" id="vProg">
+  <div class="sheet">
+    <h1 class="serif" id="pTitle">Проверяем документ</h1>
+    <p class="lede" id="pSub">Обычно это занимает от одной до пяти минут.</p>
+    <div class="bar-line"><i id="pBar"></i></div>
+    <ol class="steps" id="steps"></ol>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="err hidden" id="pErr"></div>
+  </div>
+</section>
+
+<!-- 3. отчёт -->
+<main class="stage hidden" id="vReport">
+  <aside class="map" aria-label="Карта дефектов по документу"><div class="track" id="track"><div class="view" id="view"></div></div><small>карта дефектов</small></aside>
+  <article class="sheet" id="sheet">
+    <div id="pageDoc">
+      <section class="cover">
+        <div class="stamp" id="stamp"></div>
+        <h1 id="title"></h1>
+        <p class="sub" id="sub"></p>
+        <div id="diag"></div>
+        <div class="tally" id="tally"></div>
+        <div class="fix" id="fixBox"><h2>Что исправить в первую очередь</h2><ol id="fix"></ol></div>
+        <p class="saved" id="saved"></p>
+      </section>
+      <section class="doc" id="doc" aria-label="Текст документа"></section>
     </div>
-    <div class="tiles" id="tiles"></div>
-    <div class="grid">
-      <div class="panel">
-        <div class="phead"><b>Документ</b><span class="muted small" id="docInfo"></span></div>
-        <div class="doc" id="doc"></div>
-      </div>
-      <div class="panel">
-        <div class="phead"><div class="tabs" id="tabs">
-          <button class="tab on" data-t="findings">Дефекты</button><button class="tab" data-t="reqs">Требования</button>
-          <button class="tab" data-t="set">Набор</button><button class="tab" data-t="verdict">Итог</button><button class="tab" data-t="passport">Паспорт</button></div></div>
-        <div class="phead" id="filters">
-          <button class="fchip on" data-s="all">Все</button><button class="fchip" data-s="critical">Критичные</button>
-          <button class="fchip" data-s="major">Серьёзные</button><button class="fchip" data-s="minor">Незначительные</button>
-          <input type="search" id="q" placeholder="Поиск" style="flex:1;min-width:120px">
-        </div>
-        <div class="list" id="list"></div>
-      </div>
-    </div>
-  </section>
+    <section class="page hidden" id="pageReqs"></section>
+    <section class="page hidden" id="pageSet"></section>
+  </article>
+  <aside class="margin" aria-label="Замечания">
+    <div class="mhead"><div class="mpanel"><h2 id="mcount"></h2>
+      <div class="chips" id="chips">
+        <button class="chip" aria-pressed="true" data-s="all">Все</button>
+        <button class="chip" aria-pressed="false" data-s="critical"><span class="sev" data-icon="critical"></span>Критичные</button>
+        <button class="chip" aria-pressed="false" data-s="major"><span class="sev" data-icon="major"></span>Серьёзные</button>
+        <button class="chip" aria-pressed="false" data-s="minor"><span class="sev" data-icon="minor"></span>Мелкие</button>
+      </div></div></div>
+    <section class="setbox" id="setbox"><h2>Набор требований целиком</h2><ul id="setlist"></ul></section>
+    <div class="notes" id="notes"></div>
+  </aside>
 </main>
+
 <script>
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const SEV={critical:"Критично",major:"Серьёзно",minor:"Незначительно"};
-const MARK={ok:"✅",warn:"⚠️",fail:"❌",na:"—"};
-const CRIT={necessary:"Необходимость",appropriate:"Уместность уровня",unambiguous:"Однозначность",complete:"Полнота",singular:"Атомарность",feasible:"Реализуемость",verifiable:"Проверяемость",correct:"Корректность",conforming:"Соответствие шаблону",set_complete:"Полнота набора",set_consistent:"Непротиворечивость",set_feasible:"Реализуемость набора",set_comprehensible:"Понятность",set_validatable:"Валидируемость",ranked:"Ранжирование",modifiable:"Модифицируемость",traceable:"Трассируемость"};
-const KIND={functional:"Функциональное",nonfunctional:"Нефункциональное",data:"Данные",integration:"Интеграция",ui:"UI",api:"API",acceptance:"Критерий приёмки",goal:"Цель",architecture:"Архитектура",process:"Процесс",testing:"Тестирование",placeholder:"Незаполненный раздел",other:"Прочее"};
-const STAGES=[["ingest","Чтение и нормализация документа"],["segment","Нарезка требований (правила + LLM)"],["rules","Детерминированные проверки"],["requirements","Проверка каждого требования"],["set","Проверка набора целиком"],["verify","Сверка цитат и верификация"],["verdict","Итоговое заключение"]];
-let cfg=null, R=null, RID=null, sevF="all", tab="findings", sel=null;
-const show=v=>{["vUpload","vProgress","vReport"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==v));$("#homeBtn").classList.toggle("hidden",v==="vUpload")};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SEV = {critical:"Критично", major:"Серьёзно", minor:"Мелкое"}, RANK = {critical:0, major:1, minor:2};
+const CRIT = {necessary:"Необходимость",appropriate:"Уместность",unambiguous:"Однозначность",complete:"Полнота",singular:"Атомарность",feasible:"Реализуемость",verifiable:"Проверяемость",correct:"Корректность",conforming:"Оформление",set_complete:"Полнота набора",set_consistent:"Непротиворечивость",set_feasible:"Реализуемость набора",set_comprehensible:"Понятность",set_validatable:"Валидируемость",ranked:"Приоритеты",modifiable:"Версионирование",traceable:"Трассируемость"};
+const CSRC = {necessary:"ISO 29148 §5.2.5",appropriate:"ISO 29148 §5.2.5",unambiguous:"ISO 29148 §5.2.5, IEEE 830 §4.3.2",complete:"ISO 29148 §5.2.5, IEEE 830 §4.3.3",singular:"ISO 29148 §5.2.5",feasible:"ISO 29148 §5.2.5",verifiable:"ISO 29148 §5.2.5, IEEE 830 §4.3.6",correct:"ISO 29148 §5.2.5, IEEE 830 §4.3.1",conforming:"ISO 29148 §5.2.5",set_complete:"ISO 29148 §5.2.6, IEEE 830 §4.3.3",set_consistent:"ISO 29148 §5.2.6, IEEE 830 §4.3.4",set_feasible:"ISO 29148 §5.2.6",set_comprehensible:"ISO 29148 §5.2.6",set_validatable:"ISO 29148 §5.2.6",ranked:"IEEE 830 §4.3.5",modifiable:"IEEE 830 §4.3.7",traceable:"IEEE 830 §4.3.8"};
+const KIND = {functional:"Функциональное",nonfunctional:"Нефункциональное",data:"Данные",integration:"Интеграция",ui:"Интерфейс",api:"API",acceptance:"Критерий приёмки",goal:"Цель",architecture:"Архитектура",process:"Процесс",testing:"Тестирование",placeholder:"Пустой раздел",other:"Прочее"};
+const STAGES = [["ingest","Читаем документ"],["segment","Выделяем требования"],["rules","Проверяем правилами"],["requirements","Проверяем каждое требование"],["set","Проверяем набор целиком"],["verify","Сверяем цитаты и отсеиваем ложные"],["verdict","Пишем заключение"]];
+const MARK = {ok:"✓",warn:"!",fail:"✕",na:"—"};
 
-async function init(){
-  cfg=await (await fetch("/api/config")).json();
-  $("#prov").innerHTML=cfg.providers.map(p=>`<option value="${p.name}" ${p.name===cfg.provider?"selected":""}>${p.name} · ${p.model}${p.ready?"":" (нет ключа)"}</option>`).join("");
+function sevIcon(s) {
+  if (s === "critical") return `<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="0.5" y="0.5" width="13" height="13" rx="3" fill="#C2341B"/><rect x="6.1" y="3" width="1.8" height="5.4" rx=".9" fill="#fff"/><circle cx="7" cy="10.6" r="1.05" fill="#fff"/></svg>`;
+  const on = s === "major" ? 2 : 1, col = s === "major" ? "#D9A51C" : "#2856C9";
+  return `<svg viewBox="0 0 14 14" aria-hidden="true">${[[1, 8, 5], [5.5, 5, 8], [10, 2, 11]].map(([x, y, h], i) =>
+    `<rect x="${x}" y="${y}" width="3" height="${h}" rx="1" fill="${i < on ? col : "#CDD1CB"}"/>`).join("")}</svg>`;
+}
+$$("[data-icon]").forEach(el => el.innerHTML = sevIcon(el.dataset.icon));
+// цитата без markdown-разметки: «* **Ф-1.** …» → «Ф-1. …»
+const plain = s => String(s ?? "").replace(/^\s*[*\-•]\s+/, "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/^\|\s*|\s*\|$/g, "").replace(/\s*\|\s*/g, " · ");
+const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c; };
+
+/* ---------------- навигация между экранами ---------------- */
+let cfg = null, RID = null, R = null;
+function show(v) {
+  for (const id of ["vHome", "vProg", "vReport"]) $("#" + id).classList.toggle("hidden", id !== v);
+  const rep = v === "vReport";
+  $("#fileInfo").classList.toggle("hidden", !rep); $("#seg").classList.toggle("hidden", !rep); $("#dl").classList.toggle("hidden", !rep);
+  $("#newBtn").classList.toggle("hidden", v === "vHome"); $("#prov").classList.toggle("hidden", v !== "vHome");
+  scrollTo(0, 0);
+}
+function goHome() { history.replaceState(null, "", location.pathname); show("vHome"); loadHistory(); }
+$("#home").onclick = e => { e.preventDefault(); goHome(); };
+$("#newBtn").onclick = goHome;
+
+async function init() {
+  cfg = await (await fetch("/api/config")).json();
+  $("#prov").innerHTML = cfg.providers.map(p => `<option value="${p.name}" ${p.name === cfg.provider ? "selected" : ""}>${p.name} · ${p.model}${p.ready ? "" : " (нет ключа)"}</option>`).join("");
   updWarn(); loadHistory();
-  const m=location.hash.match(/^#run=([0-9a-f]{12})$/); if(m) openRun(m[1]);
+  const m = location.hash.match(/^#run=([0-9a-f]{12})$/);
+  if (m) openRun(m[1]);
 }
-function updWarn(){const p=cfg.providers.find(x=>x.name===$("#prov").value);const w=$("#keyWarn");
-  if(p&&!p.ready){w.innerHTML=`Для провайдера <b>${p.name}</b> не задан ключ API в файле <code>.env</code>. Без него выполнятся только детерминированные проверки. Бесплатный ключ Gemini: <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com</a>.`;w.classList.remove("hidden")}else w.classList.add("hidden")}
-$("#prov").onchange=updWarn;
-async function loadHistory(){const h=await (await fetch("/api/runs")).json(); if(!h.length){$("#history").innerHTML="";return}
-  $("#history").innerHTML=`<div class="muted small" style="margin-bottom:6px">Недавние проверки</div>`+h.map(x=>`<a href="#run=${x.id}" onclick="openRun('${x.id}');return false"><b>${esc(x.name)}</b><span class="muted">${esc(x.verdict)}</span><span class="sp"></span><span class="muted small">${x.findings} дефектов · ${new Date(x.date).toLocaleString("ru")}</span></a>`).join("")}
-
-const drop=$("#drop");
-["dragenter","dragover"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add("over")}));
-["dragleave","drop"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove("over")}));
-drop.addEventListener("drop",ev=>{const f=ev.dataTransfer.files[0]; if(f) upload(f)});
-$("#file").onchange=e=>{const f=e.target.files[0]; if(f) upload(f); e.target.value=""};
-$("#sampleBtn").onclick=async()=>{const fd=new FormData();fd.append("provider",$("#prov").value);start(await (await fetch("/api/runs/sample",{method:"POST",body:fd})).json(),"requirements.md")};
-$("#homeBtn").onclick=()=>{history.replaceState(null,"",location.pathname);show("vUpload");loadHistory()};
-async function upload(f){const fd=new FormData();fd.append("file",f);fd.append("provider",$("#prov").value);
-  const r=await fetch("/api/runs",{method:"POST",body:fd}); if(!r.ok){alert((await r.json()).detail||"Ошибка загрузки");return} start(await r.json(),f.name)}
-
-function start({id},name){RID=id;show("vProgress");$("#pTitle").textContent="Проверка: "+name;$("#log").innerHTML="";setPct(0);
-  $("#steps").innerHTML=STAGES.map(([k,t])=>`<div class="step" data-k="${k}"><span class="dot"></span>${t}</div>`).join("");
-  const es=new EventSource(`/api/runs/${id}/events`);
-  es.onmessage=e=>{const ev=JSON.parse(e.data);
-    $("#log").insertAdjacentHTML("beforeend",`<div>${esc(ev.msg)}</div>`);$("#log").scrollTop=1e9;
-    if(ev.pct>=0) setPct(ev.pct);
-    const i=STAGES.findIndex(s=>s[0]===ev.stage); if(i>=0) $$(".step").forEach((s,j)=>{s.classList.toggle("done",j<i);s.classList.toggle("on",j===i);s.querySelector(".dot").textContent=j<i?"✓":""})};
-  es.addEventListener("end",e=>{es.close();const d=JSON.parse(e.data); if(d.status==="error"){$("#log").insertAdjacentHTML("beforeend",`<div class="bad">Ошибка: ${esc(d.error)}</div>`);return}
-    $$(".step").forEach(s=>{s.classList.remove("on");s.classList.add("done");s.querySelector(".dot").textContent="✓"}); setPct(100); setTimeout(()=>openRun(id),400)});
+function updWarn() {
+  const p = cfg.providers.find(x => x.name === $("#prov").value), w = $("#keyWarn");
+  if (p && !p.ready) { w.innerHTML = `Для <b>${p.name}</b> не задан ключ API в файле <code>.env</code>. Без ключа агент выполнит только проверки правилами. Бесплатный ключ Gemini можно получить в <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.`; w.classList.remove("hidden"); }
+  else w.classList.add("hidden");
 }
-function setPct(p){$("#pBar").style.width=p+"%";$("#pPct").textContent=Math.round(p)+"%"}
+$("#prov").onchange = updWarn;
 
-async function openRun(id){const d=await (await fetch(`/api/runs/${id}`)).json(); if(!d.report){start({id},"документ");return}
-  RID=id;R=d.report;history.replaceState(null,"","#run="+id);render();show("vReport")}
+async function loadHistory() {
+  const h = await (await fetch("/api/runs")).json();
+  $("#history").innerHTML = h.length ? `<h2>Недавние проверки</h2>` + h.slice(0, 8).map(x => {
+    const cls = /^Готов к/.test(x.verdict) ? "yes" : /частично/i.test(x.verdict) ? "part" : "no";
+    return `<a class="hrow" href="#run=${x.id}" data-run="${x.id}"><span><b>${esc(x.name)}</b><br><small>${new Date(x.date).toLocaleString("ru", {day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"})} · ${x.findings} ${plural(x.findings, "замечание", "замечания", "замечаний")}</small></span><span class="mini ${cls}">${cls === "yes" ? "Готов" : cls === "part" ? "Частично" : "Не готов"}</span><span aria-hidden="true">›</span></a>`; }).join("") : "";
+}
+$("#history").onclick = e => { const a = e.target.closest("[data-run]"); if (a) { e.preventDefault(); openRun(a.dataset.run); } };
 
-const rejKey=()=>"speclens-rej-"+RID; const rej=()=>{try{return JSON.parse(localStorage.getItem(rejKey())||"[]")}catch{return[]}};
-function toggleRej(fid){let a=rej();a=a.includes(fid)?a.filter(x=>x!==fid):[...a,fid];try{localStorage.setItem(rejKey(),JSON.stringify(a))}catch{};renderList()}
+/* ---------------- загрузка ---------------- */
+const drop = $("#drop");
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) upload(f); });
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#file").click(); } });
+$("#file").onchange = e => { const f = e.target.files[0]; if (f) upload(f); e.target.value = ""; };
+$("#sampleBtn").onclick = async () => {
+  const fd = new FormData(); fd.append("provider", $("#prov").value);
+  const r = await fetch("/api/runs/sample", {method: "POST", body: fd});
+  if (!r.ok) return alert((await r.json()).detail || "Не удалось запустить проверку");
+  start((await r.json()).id, "requirements.md");
+};
+async function upload(f) {
+  const fd = new FormData(); fd.append("file", f); fd.append("provider", $("#prov").value);
+  const r = await fetch("/api/runs", {method: "POST", body: fd});
+  if (!r.ok) return alert((await r.json()).detail || "Не удалось загрузить файл");
+  start((await r.json()).id, f.name);
+}
 
-function render(){const p=R.passport, v=R.verdict||{label:"—"};
-  $("#rName").textContent=p.document_name;
-  $("#rMeta").textContent=`${p.provider} / ${p.model} · агент ${p.agent_version} · ${p.duration_sec} с · ${new Date(p.run_started).toLocaleString("ru")}`;
-  const cls=v.ready_for_development&&v.ready_for_testing?"yes":(v.ready_for_development||v.ready_for_testing?"part":"no");
-  $("#rVerdict").className="verdict "+cls;$("#rVerdict").textContent=v.label;
-  const c=s=>R.findings.filter(f=>f.severity===s).length, mm=R.manual_review_minutes;
-  $("#tiles").innerHTML=[["Требований",R.requirements.length],["Дефектов",R.findings.length],["Критичных",`<span class="bad">${c("critical")}</span>`],["Серьёзных",c("major")],["Экономия времени",mm?`<span style="font-size:14px">≈ ${Math.floor(mm/60)?Math.floor(mm/60)+" ч ":""}${mm%60} мин → ${Math.round(p.duration_sec)} с</span>`:"—"]]
-    .map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
-  $("#docInfo").textContent=`${p.document_format} · ${R.source_lines.length} строк`;
-  renderDoc();renderList()}
+/* ---------------- ход проверки ---------------- */
+function start(id, name) {
+  RID = id; history.replaceState(null, "", "#run=" + id); show("vProg");
+  $("#pTitle").textContent = `Проверяем «${name}»`; $("#log").innerHTML = ""; $("#pErr").classList.add("hidden"); setPct(0);
+  $("#steps").innerHTML = STAGES.map(([k, t]) => `<li data-k="${k}"><span class="box"></span>${t}</li>`).join("");
+  const es = new EventSource(`/api/runs/${id}/events`);
+  es.onmessage = e => {
+    const ev = JSON.parse(e.data);
+    $("#log").insertAdjacentHTML("beforeend", `<div>${esc(ev.msg)}</div>`); $("#log").scrollTop = 1e9;
+    if (ev.pct >= 0) setPct(ev.pct);
+    const i = STAGES.findIndex(s => s[0] === ev.stage);
+    if (i >= 0) $$("#steps li").forEach((li, j) => { li.classList.toggle("done", j < i); li.classList.toggle("on", j === i); });
+  };
+  es.addEventListener("end", e => {
+    es.close(); const d = JSON.parse(e.data);
+    if (d.status === "error") { $("#pErr").innerHTML = `<b>Проверка остановилась.</b> ${esc(d.error)}<div style="margin-top:10px"><button class="btn sm" onclick="goHome()">Вернуться к загрузке</button></div>`; $("#pErr").classList.remove("hidden"); return; }
+    $$("#steps li").forEach(li => { li.classList.remove("on"); li.classList.add("done"); }); setPct(100);
+    setTimeout(() => openRun(id), 450);
+  });
+  es.onerror = () => { es.close(); setTimeout(() => openRun(id), 1500); };
+}
+function setPct(p) { $("#pBar").style.width = p + "%"; }
 
-function lineSev(){const m={};const rank={critical:0,major:1,minor:2};
-  R.findings.forEach(f=>f.locations.forEach(l=>{if(l.line_start==null)return;for(let n=l.line_start;n<=(l.line_end||l.line_start);n++){const cur=m[n];if(!cur||rank[f.severity]<rank[cur.s])m[n]={s:f.severity,ids:[...(cur?.ids||[]),f.id]};else cur.ids.push(f.id)}}));return m}
-function renderDoc(){const m=lineSev();
-  $("#doc").innerHTML=R.source_lines.map(l=>{const x=m[l.no];const h=/^#{1,6}\s/.test(l.text);
-    return `<div class="ln ${h?"h":""} ${x?x.s:""}" id="L${l.no}"><span class="no">${l.no}</span><span>${esc(l.text)||" "}</span>${x?`<span class="tag" onclick="pick('${x.ids[0]}')">${[...new Set(x.ids)].join(" ")}</span>`:""}</div>`}).join("")}
+/* ---------------- отчёт ---------------- */
+async function openRun(id) {
+  const r = await fetch(`/api/runs/${id}`);
+  if (!r.ok) { goHome(); return; }
+  const d = await r.json();
+  if (!d.report) { start(id, "документ"); return; }
+  RID = id; R = d.report; history.replaceState(null, "", "#run=" + id);
+  show("vReport"); setView("doc"); renderReport();
+}
 
-$("#tabs").onclick=e=>{const t=e.target.closest(".tab");if(!t)return;tab=t.dataset.t;$$(".tab").forEach(x=>x.classList.toggle("on",x===t));$("#filters").classList.toggle("hidden",tab!=="findings");renderList()};
-$("#filters").onclick=e=>{const b=e.target.closest(".fchip");if(!b)return;sevF=b.dataset.s;$$(".fchip").forEach(x=>x.classList.toggle("on",x===b));renderList()};
-$("#q").oninput=renderList;
+let F = [], firstLine = {}, filter = "all", open = null;
+const marksKey = () => "speclens-marks-" + RID;
+const getMarks = () => { try { return JSON.parse(localStorage.getItem(marksKey()) || "{}"); } catch { return {}; } };
+function setMark(id, v) { const m = getMarks(); if (m[id] === v) delete m[id]; else m[id] = v; try { localStorage.setItem(marksKey(), JSON.stringify(m)); } catch {} notes(); }
 
-function renderList(){const L=$("#list");
-  if(tab==="findings"){const q=$("#q").value.toLowerCase(), rj=rej();
-    const items=R.findings.filter(f=>(sevF==="all"||f.severity===sevF)&&(!q||JSON.stringify(f).toLowerCase().includes(q)));
-    L.innerHTML=items.map(f=>`<div class="f ${f.severity} ${sel===f.id?"sel":""} ${rj.includes(f.id)?"rej":""}" data-id="${f.id}">
-      <div class="meta"><b>${f.id}</b><span class="sev ${f.severity}">${SEV[f.severity]}</span><span class="crit">${CRIT[f.criterion]||f.criterion}</span>${f.source==="rule"?'<span class="chip">правило</span>':""}${rj.includes(f.id)?'<span class="chip">отмечено ложным</span>':""}</div>
-      <div class="t">${esc(f.title)}</div><div class="p">${esc(f.problem)}</div>
-      <div class="more">${f.locations.map(l=>`<div class="q">«${esc(l.quote)}» <span class="muted small">— ${esc(locRef(l))}</span></div>`).join("")}
-        <div><b>Рекомендация:</b> ${esc(f.recommendation)}</div>${f.requirement_ids.length?`<div class="muted small">Требования: ${f.requirement_ids.join(", ")}</div>`:""}
-        <div class="acts"><button onclick="event.stopPropagation();toggleRej('${f.id}')">${rj.includes(f.id)?"Вернуть":"Отметить как ложное"}</button><button onclick="event.stopPropagation();copyFix('${f.id}')">Копировать рекомендацию</button></div></div></div>`).join("")||`<div class="muted" style="padding:10px">Нет дефектов по фильтру.</div>`;
-    $$("#list .f").forEach(el=>el.onclick=()=>pick(el.dataset.id));
-  } else if(tab==="reqs"){
-    L.innerHTML=`<table><tr><th>ID</th><th>В док.</th><th>Требование</th><th>Дефекты</th></tr>${R.requirements.map(r=>{const fs=R.findings.filter(f=>f.requirement_ids.includes(r.id));const rv=R.reviews.find(x=>x.requirement_id===r.id);
-      const bad=(rv?.checks||[]).filter(c=>c.status==="fail"||c.status==="warn");
-      return `<tr style="cursor:pointer" onclick="jump(${r.location.line_start})"><td><b>${r.id}</b></td><td>${esc(r.doc_id||"—")}</td><td>${esc(r.summary)}<div class="muted small">${KIND[r.kind]||r.kind} · стр. ${r.location.line_start??"—"}</div>${bad.length?`<div class="small">${bad.map(c=>MARK[c.status]+" "+(CRIT[c.criterion]||c.criterion)).join(" · ")}</div>`:""}</td><td>${fs.map(f=>`<span class="sev ${f.severity}">${f.id}</span>`).join(" ")||'<span class="ok">✓</span>'}</td></tr>`}).join("")}</table>`;
-  } else if(tab==="set"){
-    L.innerHTML=`<table><tr><th>Критерий</th><th>Оценка</th><th>Комментарий</th></tr>${R.set_checks.map(s=>`<tr><td><b>${CRIT[s.criterion]||s.criterion}</b></td><td>${MARK[s.status]}</td><td class="small">${esc(s.comment)}${s.finding_ids.length?`<div>${s.finding_ids.map(i=>`<a href="#" onclick="pick('${i}');return false">${i}</a>`).join(", ")}</div>`:""}</td></tr>`).join("")}</table>`;
-  } else if(tab==="verdict"){const v=R.verdict;
-    L.innerHTML=`<div style="padding:4px 6px"><p><b>${esc(v.label)}</b></p><p>Разработка: <b class="${v.ready_for_development?"ok":"bad"}">${v.ready_for_development?"можно":"нельзя"}</b> · Тестирование: <b class="${v.ready_for_testing?"ok":"bad"}">${v.ready_for_testing?"можно":"нельзя"}</b></p><p>${esc(v.rationale)}</p><p><b>Что исправить в первую очередь</b></p><ol>${v.fix_first.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`;
-  } else {const p=R.passport;
-    L.innerHTML=`<table>${[["Документ",p.document_name],["Формат",p.document_format+" / "+p.extracted_by],["SHA-256",p.document_sha256],["Дата",new Date(p.run_started).toLocaleString("ru")],["Модель",p.provider+" / "+p.model],["Версия агента",p.agent_version],["Длительность",p.duration_sec+" с"],["Обращений к модели",p.llm_calls],["Токены",p.tokens_in+" / "+p.tokens_out],["Отклонено верификатором",R.rejected_findings]].map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join("")}</table>`+
-      (R.diagnostics.length?`<p><b>Диагностика</b></p>${R.diagnostics.map(d=>`<div class="small">${d.level==="error"?"❌":d.level==="warning"?"⚠️":"ℹ️"} ${esc(d.message)}</div>`).join("")}`:"");
-  }}
-function locRef(l){return (l.section?l.section+", ":"")+(l.line_start!=null?"стр. "+l.line_start:"")}
-function pick(id){sel=id;if(tab!=="findings"){$$(".tab")[0].click()}renderList();const f=R.findings.find(x=>x.id===id);
-  const el=$(`#list .f[data-id="${id}"]`),L=$("#list");if(el&&(el.offsetTop<L.scrollTop||el.offsetTop>L.scrollTop+L.clientHeight-60))L.scrollTo({top:el.offsetTop-10});if(f&&f.locations[0])jump(f.locations[0].line_start,f.locations[0].line_end)}
-function jump(a,b){if(a==null)return;$$(".ln.focus").forEach(x=>x.classList.remove("focus"));for(let n=a;n<=(b||a);n++){const el=$("#L"+n);el&&el.classList.add("focus")}const el=$("#L"+a),d=$("#doc");if(el)d.scrollTo({top:el.offsetTop-d.clientHeight/2,behavior:"smooth"})}
-function copyFix(id){const f=R.findings.find(x=>x.id===id);navigator.clipboard?.writeText(f.recommendation)}
-$("#dlBtn").onclick=e=>{e.stopPropagation();$("#dd").classList.toggle("hidden")};
-document.addEventListener("click",()=>$("#dd").classList.add("hidden"));
-$("#dd").onclick=e=>{const a=e.target.closest("a");if(!a)return;location.href=`/api/runs/${RID}/export?format=${a.dataset.f}`};
-init();
+function renderReport() {
+  const p = R.passport, v = R.verdict || {label: "—", fix_first: []}; F = R.findings;
+  firstLine = {}; F.forEach(f => { const l = f.locations[0]; if (l && l.line_start != null) firstLine[f.id] = l.line_start; });
+  const cnt = s => F.filter(f => f.severity === s).length;
+  $("#fname").textContent = p.document_name;
+  $("#fmeta").textContent = `Проверено ${new Date(p.run_started).toLocaleString("ru", {day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"})}, ${p.model.split(" (")[0]}`;
+
+  const unread = R.status === "unreadable";
+  $("#vReport").classList.toggle("bare", unread); $("#seg").classList.toggle("hidden", unread);
+  const cls = unread ? "" : v.ready_for_development && v.ready_for_testing ? "yes" : v.ready_for_development || v.ready_for_testing ? "part" : "";
+  $("#stamp").className = "stamp " + cls;
+  $("#stamp").innerHTML = unread ? "<b>Не прочитан</b><span>проверка невозможна</span>" : cls === "yes" ? "<b>Готов</b><span>к разработке и тестам</span>" : cls === "part" ? "<b>Частично</b><span>нужна доработка</span>" : "<b>Не готов</b><span>к разработке и тестам</span>";
+  $("#title").textContent = (R.source_lines.find(l => /^#\s/.test(l.text)) || {text: p.document_name}).text.replace(/^#\s*/, "");
+  $("#sub").textContent = unread ? "Агент не смог извлечь текст из файла. Ниже — что именно пошло не так и как это исправить."
+    : `Ревью по ISO/IEC/IEEE 29148 и IEEE 830. Агент выделил ${R.requirements.length} ${plural(R.requirements.length, "требование", "требования", "требований")}, проверил каждое и затем весь набор целиком.`;
+  const diags = R.diagnostics.filter(d => d.level !== "info");
+  $("#diag").innerHTML = diags.length ? `<div class="diag ${diags.some(d => d.level === "error") ? "bad" : ""}"><h2>${unread ? "Почему документ не прочитан" : "Обратите внимание"}</h2><ul>${diags.map(d => `<li>${esc(d.message)}</li>`).join("")}</ul></div>` : "";
+  $("#tally").classList.toggle("hidden", unread);
+  $("#tally").innerHTML = [["c", cnt("critical"), "критичных"], ["", cnt("major"), "серьёзных"], ["", cnt("minor"), "мелких"], ["", R.requirements.length, "требований"]]
+    .map(([c, n, l]) => `<div class="${c}"><b>${n}</b><span>${l}</span></div>`).join("");
+  $("#fixBox").querySelector("h2").textContent = unread ? "Что сделать" : "Что исправить в первую очередь";
+  $("#fix").innerHTML = (v.fix_first || []).slice(0, 6).map(x => {
+    const m = x.match(/^((?:D-\d+)(?:\s*(?:,|и)\s*D-\d+)*)\s*[:—-]\s*(.*)$/);
+    return `<li><span>${esc(m ? m[2] : x)} ${m ? m[1].match(/D-\d+/g).map(id => `<button class="ref" data-go="${id}">${id}</button>`).join(" ") : ""}</span></li>`; }).join("");
+  const mm = R.manual_review_minutes;
+  const manual = mm ? `${Math.floor(mm / 60) ? Math.floor(mm / 60) + " ч " : ""}${mm % 60} мин` : "";
+  $("#saved").innerHTML = !mm ? "" : p.duration_sec < 5
+    ? `Ручное ревью такого документа занимает около <b>${manual}</b>. Этот результат выдан мгновенно: ответы модели взяты из кэша предыдущей проверки того же документа.`
+    : `Ручное ревью такого документа занимает около <b>${manual}</b>. Агент справился за <b>${p.duration_sec >= 60 ? Math.floor(p.duration_sec / 60) + " мин " : ""}${Math.round(p.duration_sec % 60)} с</b>.`;
+
+  // текст документа с пометками
+  const lineSev = {}, lineIds = {};
+  F.forEach(f => f.locations.forEach(l => { if (l.line_start == null) return; for (let n = l.line_start; n <= (l.line_end || l.line_start); n++) {
+    if (!lineSev[n] || RANK[f.severity] < RANK[lineSev[n]]) lineSev[n] = f.severity; (lineIds[n] ||= []).includes(f.id) || lineIds[n].push(f.id); } }));
+  $("#doc").innerHTML = R.source_lines.map(l => {
+    let t = l.text, c = "";
+    const h = t.match(/^(#{1,6})\s+(.*)/); if (h) { c = "h" + Math.min(h[1].length, 4); t = h[2]; }
+    else if (/^\|/.test(t)) { c = "tb"; if (/^\|\s*:?-{2,}/.test(t)) return ""; t = t.replace(/^\||\|$/g, "").split("|").map(s => s.trim()).join("   ·   "); }
+    else if (/^---\s*$/.test(t)) c = "rule";
+    else if (/^\*\s/.test(t)) t = "•  " + t.slice(2);
+    t = esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "$1");
+    const s = lineSev[l.no], ids = lineIds[l.no] || [], own = F.filter(f => firstLine[f.id] === l.no);
+    return `<div class="ln ${c}" id="L${l.no}"><span class="no">${l.no}</span><span class="tx">${s && t ? `<mark class="${s}" data-go="${ids[0]}">${t}</mark>` : t}</span>${own.length ? `<span class="pin ${own[0].severity}" data-go="${own[0].id}" title="${plural(own.length, "Замечание", "Замечания", "Замечаний")} на этой строке: ${own.length}">${own.length}</span>` : ""}</div>`;
+  }).join("");
+
+  // набор целиком
+  const ST = {fail: "нарушено", warn: "замечания", ok: "в порядке", na: "не проверялось"};
+  $("#setlist").innerHTML = R.set_checks.map(c => `<li title="${esc(c.comment)}"><span class="st s-${c.status}"></span><span>${CRIT[c.criterion] || c.criterion}</span><small>${c.finding_ids.length ? c.finding_ids.length + " деф." : ST[c.status]}</small></li>`).join("");
+  $("#setbox").classList.toggle("hidden", !R.set_checks.length);
+
+  // карта
+  const total = Math.max(R.source_lines.length, 1);
+  $$("#track .tick").forEach(x => x.remove());
+  $("#track").insertAdjacentHTML("beforeend", F.map(f => firstLine[f.id] ? `<div class="tick ${f.severity}" data-go="${f.id}" title="${f.id}: ${esc(f.title)}" style="top:${(firstLine[f.id] / total * 100).toFixed(2)}%"></div>` : "").join(""));
+
+  renderReqs(); renderSet();
+  filter = "all"; open = null; $$(".chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.s === "all"));
+  syncBar(); notes(); view();
+  document.fonts?.ready.then(() => { layout(); view(); });
+}
+
+/* страница «Требования» */
+function renderReqs() {
+  const st = r => { const rv = R.reviews.find(x => x.requirement_id === r.id); return (rv?.checks || []).filter(c => c.status === "fail" || c.status === "warn"); };
+  $("#pageReqs").innerHTML = `<h1>Как агент нарезал требования</h1><p class="sub">${R.requirements.length} ${plural(R.requirements.length, "требование", "требования", "требований")}. Если в документе не было номера, агент присвоил свой и сохранил цитату. Нажмите на строку, чтобы открыть её в документе.</p>
+    <table class="list"><colgroup><col class="c-id"><col class="c-doc"><col class="c-kind hide-sm"><col><col class="c-f"></colgroup><thead><tr><th>В отчёте</th><th>В документе</th><th class="hide-sm">Тип</th><th>Формулировка</th><th>Замечания</th></tr></thead><tbody>${R.requirements.map(r => {
+      const fs = F.filter(f => f.requirement_ids.includes(r.id)), bad = st(r);
+      return `<tr class="click" data-line="${r.location.line_start ?? ""}"><td><b>${r.id}</b></td><td>${esc(r.doc_id || "—")}</td><td class="hide-sm kind">${KIND[r.kind] || r.kind}</td>
+        <td>${esc(r.summary)}<q>${esc(plain(r.location.quote))}</q>${bad.length ? `<div class="kind" style="margin-top:6px">${bad.map(c => `${c.status === "fail" ? "✕" : "!"} ${CRIT[c.criterion] || c.criterion}`).join(" · ")}</div>` : ""}</td>
+        <td><div class="marks">${fs.map(f => `<button class="ref" data-go="${f.id}" title="${esc(f.title)}">${f.id}</button>`).join("") || `<span class="kind" style="color:var(--green)">нет</span>`}</div></td></tr>`; }).join("")}</tbody></table>`;
+}
+/* страница «Набор» */
+function renderSet() {
+  $("#pageSet").innerHTML = `<h1>Проверка всего набора требований</h1><p class="sub">Свойства качественной спецификации по ISO/IEC/IEEE 29148 §5.2.6 и IEEE 830 §4.3.</p>` +
+    R.set_checks.map(c => `<div class="crit-row"><span class="st s-${c.status}"></span><div><b>${CRIT[c.criterion] || c.criterion}</b><small>${CSRC[c.criterion] || ""}</small></div>
+      <p>${esc(c.comment) || "—"}${c.finding_ids.length ? `<span style="display:block;margin-top:8px">${c.finding_ids.map(id => `<button class="ref" data-go="${id}">${id}</button>`).join(" ")}</span>` : ""}</p></div>`).join("");
+}
+function setView(v) {
+  $$("#seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+  $("#pageDoc").classList.toggle("hidden", v !== "doc"); $("#pageReqs").classList.toggle("hidden", v !== "reqs"); $("#pageSet").classList.toggle("hidden", v !== "set");
+  $("#vReport").classList.toggle("solo", v !== "doc");
+  if (v === "doc") requestAnimationFrame(() => { layout(); view(); });
+}
+$("#seg").onclick = e => { const b = e.target.closest("button"); if (b) { setView(b.dataset.v); scrollTo(0, 0); } };
+
+/* заметки на полях */
+function notes() {
+  const marks = getMarks();
+  const list = F.filter(f => filter === "all" || f.severity === filter)
+    .sort((a, b) => (firstLine[a.id] ?? 1e9) - (firstLine[b.id] ?? 1e9) || RANK[a.severity] - RANK[b.severity]);
+  $("#mcount").textContent = `${list.length} ${plural(list.length, "замечание", "замечания", "замечаний")}${filter === "all" ? " на полях" : ""}`;
+  const groups = [];
+  list.forEach(f => { const ln = firstLine[f.id] ?? -1, g = groups[groups.length - 1];
+    if (g && g.line === ln) g.items.push(f); else groups.push({line: ln, items: [f]}); });
+  const state = f => marks[f.id] === "ok" ? `<span class="state ok">принято</span>` : marks[f.id] === "rej" ? `<span class="state rej">не дефект</span>` : "";
+  const detail = f => `<div class="more">${f.locations.slice(0, 2).map(x => `<blockquote>${esc(plain(x.quote))}</blockquote>`).join("")}
+      <div class="fixline"><b>Как исправить.</b> ${esc(f.recommendation)}</div>
+      <div class="acts"><button class="btn sm ${marks[f.id] === "ok" ? "" : "solid"}" data-act="ok" data-id="${f.id}">${marks[f.id] === "ok" ? "Отменить" : "Принять"}</button>
+        <button class="btn sm" data-act="copy" data-id="${f.id}">Скопировать исправление</button>
+        <button class="btn sm ghost" data-act="rej" data-id="${f.id}">${marks[f.id] === "rej" ? "Вернуть" : "Это не дефект"}</button></div></div>`;
+  $("#notes").innerHTML = groups.map(g => {
+    const worst = g.items.reduce((a, f) => RANK[f.severity] < RANK[a] ? f.severity : a, "minor");
+    const isOpen = g.items.some(f => f.id === open), where = g.line > 0 ? `стр. ${g.line}` : "без строки";
+    if (g.items.length === 1) { const f = g.items[0];
+      return `<div class="note ${f.severity} ${isOpen ? "open" : ""} ${marks[f.id] === "rej" ? "rejected" : ""}" data-id="${f.id}" tabindex="0" role="button" aria-expanded="${isOpen}"><i class="lead"></i><i class="dot"></i>
+        <div class="meta"><b>${f.id}</b><span class="sev">${sevIcon(f.severity)}${SEV[f.severity]}</span><span class="sep"></span><span>${CRIT[f.criterion] || f.criterion}</span>${state(f)}<span style="margin-left:auto">${where}</span></div>
+        <h3>${esc(f.title)}</h3><p>${esc(f.problem)}</p>${detail(f)}</div>`; }
+    return `<div class="note stack ${worst} ${isOpen ? "open" : ""}" data-id="${g.items[0].id}" data-group="1"><i class="lead"></i><i class="dot"></i>
+      <div class="meta"><b>${g.line > 0 ? "Строка " + g.line : "Без строки"}</b><span class="sep"></span><span>${g.items.length} ${plural(g.items.length, "замечание", "замечания", "замечаний")}</span></div>
+      ${g.items.map(f => `<div class="item ${f.id === open ? "on" : ""} ${marks[f.id] === "rej" ? "rejected" : ""}" data-go="${f.id}" tabindex="0" role="button" aria-expanded="${f.id === open}">
+        <div class="irow">${sevIcon(f.severity)}<b>${f.id}</b><span class="it">${esc(f.title)}${state(f)}</span></div>
+        ${f.id === open ? `<p>${esc(f.problem)}</p>${detail(f)}` : ""}</div>`).join("")}</div>`;
+  }).join("") || `<p class="empty">Замечаний этого уровня нет.</p>`;
+  tilt(); layout(); under();
+}
+function tilt() {
+  if (reduced()) return;
+  $$(".note").forEach(n => {
+    n.onpointermove = e => { if (n.classList.contains("open")) return; const r = n.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      n.style.setProperty("--ry", (x * 7).toFixed(2) + "deg"); n.style.setProperty("--rx", (-y * 7).toFixed(2) + "deg"); };
+    n.onpointerleave = () => { n.style.removeProperty("--rx"); n.style.removeProperty("--ry"); };
+  });
+}
+function layout() {
+  if (innerWidth <= 1100 || $("#vReport").classList.contains("hidden") || $("#vReport").classList.contains("solo")) return;
+  const base = $("#notes").getBoundingClientRect().top + scrollY;
+  let floor = 0;
+  $$(".note").forEach(n => {
+    const ln = document.getElementById("L" + firstLine[n.dataset.id]);
+    const lineTop = ln ? ln.getBoundingClientRect().top + scrollY - base : floor;
+    const top = Math.max(lineTop - 6, floor); n.style.top = top + "px"; floor = top + n.offsetHeight + 10;
+    const lineY = lineTop + 14 - top, anchor = 20, lead = n.querySelector(".lead"), dot = n.querySelector(".dot");
+    lead.style.top = Math.min(lineY, anchor) + "px"; lead.style.height = Math.abs(lineY - anchor) + "px";
+    lead.classList.toggle("bent", Math.abs(lineY - anchor) > 3); dot.style.top = (lineY - 4.5) + "px";
+    lead.hidden = dot.hidden = !ln;
+  });
+  $("#notes").style.height = floor + "px";
+}
+function go(id) {
+  if ($("#pageDoc").classList.contains("hidden")) setView("doc");
+  open = open === id ? null : id; notes();
+  $$(".ln.focus").forEach(x => x.classList.remove("focus"));
+  const f = F.find(x => x.id === id); if (!f || !open) return;
+  f.locations.forEach(l => { if (l.line_start == null) return; for (let n = l.line_start; n <= (l.line_end || l.line_start); n++) document.getElementById("L" + n)?.classList.add("focus"); });
+  const ln = document.getElementById("L" + firstLine[id]);
+  if (ln) ln.scrollIntoView({block: "center", behavior: reduced() ? "auto" : "smooth"});
+  else document.querySelector(`.note[data-id="${id}"], .item[data-go="${id}"]`)?.scrollIntoView({block: "center"});
+}
+document.addEventListener("click", async e => {
+  const act = e.target.closest("[data-act]");
+  if (act) { e.stopPropagation(); const id = act.dataset.id, f = F.find(x => x.id === id);
+    if (act.dataset.act === "copy") { try { await navigator.clipboard.writeText(f.recommendation); act.textContent = "Скопировано"; } catch { act.textContent = "Не удалось скопировать"; } return; }
+    setMark(id, act.dataset.act); return; }
+  if (e.target.closest(".more")) return;
+  const tr = e.target.closest("tr[data-line]");
+  if (tr && !e.target.closest("[data-go]") && tr.dataset.line) { setView("doc"); const ln = document.getElementById("L" + tr.dataset.line); $$(".ln.focus").forEach(x => x.classList.remove("focus")); ln?.classList.add("focus"); ln?.scrollIntoView({block: "center"}); return; }
+  const g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go); return; }
+  const n = e.target.closest(".note"); if (n && !n.dataset.group) { go(n.dataset.id); return; }
+  const c = e.target.closest(".chip"); if (c) { filter = c.dataset.s; open = null; $$(".chip").forEach(x => x.setAttribute("aria-pressed", x === c)); notes(); return; }
+  if (e.target.closest("#dlb")) { const m = $("#menu"); m.classList.toggle("open"); $("#dlb").setAttribute("aria-expanded", m.classList.contains("open")); return; }
+  const fm = e.target.closest("#menu a"); if (fm) { location.href = `/api/runs/${RID}/export?format=${fm.dataset.f}`; $("#menu").classList.remove("open"); return; }
+  $("#menu").classList.remove("open");
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { $("#menu").classList.remove("open"); if (open) { open = null; notes(); } return; }
+  const n = e.target.closest?.(".note:not([data-group]), .item"); if (n && (e.key === "Enter" || e.key === " ") && !e.target.closest(".more")) { e.preventDefault(); go(n.dataset.id || n.dataset.go); }
+});
+
+/* карта дефектов и шапка полей */
+function view() {
+  if ($("#vReport").classList.contains("hidden")) return;
+  const s = $("#sheet").getBoundingClientRect(), h = Math.max(s.height, 1);
+  $("#view").style.top = (Math.max(0, -s.top) / h * 100) + "%"; $("#view").style.height = Math.min(100, innerHeight / h * 100) + "%";
+}
+function under() { const lim = $(".mhead").getBoundingClientRect().bottom; $$(".note").forEach(n => n.classList.toggle("under", n.getBoundingClientRect().top + 16 < lim)); }
+const syncBar = () => document.documentElement.style.setProperty("--barh", $(".bar").offsetHeight + "px");
+addEventListener("scroll", () => { view(); under(); }, {passive: true});
+addEventListener("resize", () => { syncBar(); layout(); view(); });
+addEventListener("hashchange", () => { const m = location.hash.match(/^#run=([0-9a-f]{12})$/); if (m && m[1] !== RID) openRun(m[1]); else if (!location.hash) goHome(); });
+syncBar(); init();
 </script>
 </body>
 </html>
