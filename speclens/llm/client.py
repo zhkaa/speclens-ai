@@ -46,9 +46,11 @@ def extract_json(text: str):
 class LLM:
     def __init__(self, provider: LLMProvider, cache_dir: Path | None = None, min_interval: float = 0,
                  max_retries: int = 5, on_event: Callable[[str], None] | None = None,
-                 fallback: LLMProvider | None = None):
+                 fallback: LLMProvider | list[LLMProvider] | None = None):
         self.provider = provider
-        self.fallback = fallback
+        # цепочка резервных моделей: квота бесплатного тарифа считается отдельно для каждой модели
+        self.fallbacks: list[LLMProvider] = [f for f in (fallback if isinstance(fallback, list) else [fallback]) if f]
+        self._switch_lock = threading.Lock()
         self.cache_dir = cache_dir
         self.min_interval = min_interval
         self.max_retries = max_retries
@@ -83,9 +85,7 @@ class LLM:
                  json_mode: bool = True, use_cache: bool = True) -> LLMResponse:
         if use_cache and self.cache_dir:
             # ответ, уже полученный от основной или резервной модели, берём из кэша (воспроизводимость)
-            for prov in (self.provider, self.fallback):
-                if prov is None:
-                    continue
+            for prov in [self.provider, *self.fallbacks]:
                 cpath = self.cache_dir / f"{self._key(system, user, attachments, json_mode, prov)}.json"
                 if cpath.exists():
                     try:
@@ -97,14 +97,18 @@ class LLM:
                         return LLMResponse(d["text"], d.get("tokens_in", 0), d.get("tokens_out", 0))
                     except Exception:  # noqa: BLE001
                         pass
-        try:
-            return self._complete(system, user, attachments, json_mode, use_cache)
-        except (LLMError, QuotaExhausted) as e:
-            if not self.fallback or self.fallback is self.provider:
-                raise LLMError(str(e)) from e
-            self.on_event(f"Основная модель {self.provider.model} недоступна — переключаюсь на резервную {self.fallback.model}")
-            self.provider, self.fallback = self.fallback, None
-            return self._complete(system, user, attachments, json_mode, use_cache)
+        while True:
+            current = self.provider
+            try:
+                return self._complete(system, user, attachments, json_mode, use_cache)
+            except (LLMError, QuotaExhausted) as e:
+                with self._switch_lock:
+                    if self.provider is current:  # другой поток мог уже переключить модель
+                        if not self.fallbacks:
+                            raise LLMError(str(e)) from e
+                        nxt = self.fallbacks.pop(0)
+                        self.on_event(f"Модель {current.model} недоступна ({'квота исчерпана' if isinstance(e, QuotaExhausted) else 'не отвечает'}) — переключаюсь на {nxt.model}")
+                        self.provider = nxt
 
     def _complete(self, system: str, user: str, attachments: list[Attachment] | None,
                   json_mode: bool, use_cache: bool) -> LLMResponse:

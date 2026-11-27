@@ -6,7 +6,7 @@
 
 > BCC-HUB x MNU FinTech Hackathon · задание «Агент проверки требований»
 
-![Python](https://img.shields.io/badge/python-3.11%2B-1f425f) ![LLM](https://img.shields.io/badge/LLM-Gemini%20%7C%20OpenAI%20%7C%20Anthropic%20%7C%20Ollama-2856C9) ![Tests](https://img.shields.io/badge/tests-23%20passed-2F7A4B) ![Report](https://img.shields.io/badge/report-PDF%20%7C%20DOCX%20%7C%20XLSX%20%7C%20MD%20%7C%20JSON-C2341B)
+![Python](https://img.shields.io/badge/python-3.11%2B-1f425f) ![LLM](https://img.shields.io/badge/LLM-Gemini%20%7C%20OpenAI%20%7C%20Anthropic%20%7C%20Ollama-2856C9) ![Tests](https://img.shields.io/badge/tests-26%20passed-2F7A4B) ![Report](https://img.shields.io/badge/report-PDF%20%7C%20DOCX%20%7C%20XLSX%20%7C%20MD%20%7C%20JSON-C2341B)
 
 **Отчёт агента по выданному документу** [`docs/requirements.md`](docs/requirements.md):
 [PDF](reports/report.pdf) · [Markdown](reports/report.md) · [ТЗ с комментариями ревьюера (DOCX)](reports/report.review.docx) · [реестр дефектов (XLSX)](reports/report.xlsx) · [JSON](reports/report.json).
@@ -102,7 +102,7 @@ python -m speclens serve
 Основная модель — **Google Gemini `gemini-4-hydrogen`** (бесплатный тариф Google AI Studio), `temperature=0`.
 Если она перегружена (503) или исчерпана её суточная квота (на бесплатном тарифе — 20 запросов в сутки, полный
 прогон расходует около 14), агент автоматически переключается на резервную модель `GEMINI_FALLBACK_MODEL`
-(по умолчанию `gemini-3.5-flash`). Фактически использованные модели и число запросов к каждой записываются
+(по умолчанию цепочка `gemini-3.5-flash`, `gemini-3.8-flash`, `gemini-3.5-flash-lite` — квота считается отдельно для каждой модели). Фактически использованные модели и число запросов к каждой записываются
 в паспорт отчёта: отчёт в `reports/` сформирован `gemini-4-hydrogen` (3 запроса) и `gemini-3.5-flash` (11 запросов).
 Независимые проверки выполняются параллельно (`LLM_CONCURRENCY`, по умолчанию 2).
 
@@ -180,7 +180,7 @@ python -m speclens providers      # какие провайдеры настро
 python -m pytest
 ```
 
-23 теста работают офлайн (с подменной моделью): чтение всех форматов, устойчивость к пустым, повреждённым,
+26 тестов работают офлайн (с подменной моделью): чтение всех форматов, устойчивость к пустым, повреждённым,
 зашифрованным, отсканированным файлам и файлам с неверным расширением; привязка цитат; отбрасывание
 «галлюцинированных» замечаний; гибридная нарезка; генерация всех форматов отчёта; код выхода CLI.
 

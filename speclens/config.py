@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 
 # Резервная модель на случай перегрузки (503) или исчерпанной суточной квоты основной
-DEFAULT_FALLBACK = {"gemini": "gemini-3.5-flash"}
+DEFAULT_FALLBACK = {"gemini": "gemini-3.5-flash,gemini-3.8-flash,gemini-3.5-flash-lite"}
 
 DEFAULT_MODELS = {
     "gemini": "gemini-4-hydrogen",
