@@ -21,7 +21,7 @@ blockquote{margin:6px 0;padding:6px 12px;background:var(--soft);border-left:3px 
 </style></head><body><div class="wrap">
 <div class="muted small">SpecLens AI · отчёт о статической проверке требований · ISO/IEC/IEEE 29148:2018, IEEE Std 830-1998</div>
 <h1>Отчёт о проверке: «requirements.md»</h1>
-<div class="muted">Проверка выполнена · 27.11.2026 16:08:15 (UTC+05:00)</div>
+<div class="muted">Проверка выполнена · 27.11.2026 17:27:13 (UTC+05:00)</div>
 
 <div class="verdict no">Вердикт: Не готов к разработке и тестированию</div>
 
@@ -29,7 +29,7 @@ blockquote{margin:6px 0;padding:6px 12px;background:var(--soft);border-left:3px 
 <div class="tile"><div class="k">Требований</div><div class="v">46</div></div>
 <div class="tile"><div class="k">Дефектов</div><div class="v">37</div></div>
 <div class="tile"><div class="k">Критичных</div><div class="v" style="color:var(--red)">4</div></div>
-<div class="tile"><div class="k">Экономия времени</div><div class="v" style="font-size:13px;font-weight:500">≈ 3 ч 24 мин ручного ревью → 2 мин 51 с агентом</div></div>
+<div class="tile"><div class="k">Экономия времени</div><div class="v" style="font-size:13px;font-weight:500">≈ 3 ч 24 мин ручного ревью; прогон воспроизведён из кэша ответов модели за 0 с</div></div>
 </div>
 
 <h2>1. Паспорт прогона</h2>
@@ -38,11 +38,11 @@ blockquote{margin:6px 0;padding:6px 12px;background:var(--soft);border-left:3px 
 <tr><th>Путь</th><td><code>docs\requirements.md</code></td></tr>
 <tr><th>Формат / способ чтения</th><td>markdown / text (utf-8)</td></tr>
 <tr><th>SHA-256 документа</th><td><code>8c2b35d617f1629bef0871ec058658b51b2dc093b75eadb3cb59487f4e7da6b5</code></td></tr>
-<tr><th>Дата и время прогона</th><td>27.11.2026 16:08:15 (UTC+05:00)</td></tr>
-<tr><th>Длительность</th><td>2 мин 51 с</td></tr>
+<tr><th>Дата и время прогона</th><td>27.11.2026 17:27:13 (UTC+05:00)</td></tr>
+<tr><th>Длительность</th><td>0 с</td></tr>
 <tr><th>Модель</th><td>gemini / <code>gemini-4-hydrogen (3 запр.), gemini-3.5-flash (11 запр.)</code></td></tr>
-<tr><th>Версия агента</th><td><code>0.1.0 (1b6dd73)</code></td></tr>
-<tr><th>Обращений к модели</th><td>14 (токенов: вход 26245, выход 10781)</td></tr>
+<tr><th>Версия агента</th><td><code>0.1.0 (fbbae50)</code></td></tr>
+<tr><th>Обращений к модели</th><td>14, из кэша: 14 (токенов: вход 116934, выход 90351)</td></tr>
 </table>
 
 
@@ -868,5 +868,5 @@ blockquote{margin:6px 0;padding:6px 12px;background:var(--soft);border-left:3px 
 <p><b>Что исправить в первую очередь:</b></p>
 <ol><li>D-01: Устранить противоречие между Ф-2 и критериями приёмки, зафиксировав единое правило определения месяца (по дате совершения операции или по дате клиринга).</li><li>D-02: Разрешить коллизию между Ф-3 и Ф-4 относительно лимита в один push в месяц при смене порога и актуализировать модель данных R-11.</li><li>D-03: Изменить HTTP-метод сохранения порога с GET на POST или PUT в соответствии со стандартами REST для предотвращения кэширования и утечек данных.</li><li>D-04: Привести обработку ошибок валидации к стандарту HTTP 400 Bad Request, исключив возврат бизнес-ошибок внутри HTTP-статуса 200 OK.</li><li>D-17: Добавить в спецификацию REST API (Часть B) описание отсутствующего метода чтения настроек порога в соответствии с требованием R-12.</li><li>D-10: Описать правила выключения уведомлений через API, значения по умолчанию и поведение системы при блокировке или перевыпуске карты.</li></ol>
 
-<p class="muted small" style="margin-top:32px;border-top:1px solid var(--line);padding-top:10px">Сформировано агентом SpecLens AI 0.1.0 (1b6dd73). Гибридная проверка: детерминированные правила + LLM-скилы по ISO/IEC/IEEE 29148 и IEEE 830; каждая цитата сверена с исходным текстом; замечания прошли независимую верификацию.</p>
+<p class="muted small" style="margin-top:32px;border-top:1px solid var(--line);padding-top:10px">Сформировано агентом SpecLens AI 0.1.0 (fbbae50). Гибридная проверка: детерминированные правила + LLM-скилы по ISO/IEC/IEEE 29148 и IEEE 830; каждая цитата сверена с исходным текстом; замечания прошли независимую верификацию.</p>
 </div></body></html>
