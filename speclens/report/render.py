@@ -12,7 +12,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from .. import criteria as C
 from ..models import Report, Severity
-from .view import env as view_env, fmt_dt, fmt_duration, kind_ru, saved_time
+from .view import calls_text, env as view_env, fmt_dt, fmt_duration, kind_ru, saved_time
 
 TEMPLATES = Path(__file__).parent / "templates"
 FORMATS = ("md", "html", "pdf", "docx", "docx-review", "xlsx", "json")
@@ -184,7 +184,7 @@ def to_docx(r: Report) -> bytes:
         ["Формат / способ чтения", f"{pp.document_format} / {pp.extracted_by}"], ["SHA-256", pp.document_sha256],
         ["Дата и время прогона", fmt_dt(pp.run_started)], ["Длительность", fmt_duration(pp.duration_sec)],
         ["Модель", f"{pp.provider} / {pp.model}"], ["Версия агента", pp.agent_version],
-        ["Обращений к модели", f"{pp.llm_calls} (токенов: вход {pp.tokens_in}, выход {pp.tokens_out})"],
+        ["Обращений к модели", calls_text(pp)],
         ["Экономия времени", saved_time(r)]], [5, 12])
     if r.diagnostics:
         d.add_heading("Диагностика чтения документа", 2)

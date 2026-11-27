@@ -32,7 +32,7 @@
 | Длительность | {{ fmt_duration(r.passport.duration_sec) }} |
 | Модель | {{ r.passport.provider }} / `{{ r.passport.model }}` |
 | Версия агента | `{{ r.passport.agent_version }}` |
-| Обращений к модели | {{ r.passport.llm_calls }} (токенов: вход {{ r.passport.tokens_in }}, выход {{ r.passport.tokens_out }}) |
+| Обращений к модели | {{ calls }} |
 | Экономия времени | {{ saved }} |
 {% if r.diagnostics %}
 ### Диагностика чтения документа

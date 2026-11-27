@@ -52,7 +52,7 @@ blockquote{margin:6px 0;padding:6px 12px;background:var(--soft);border-left:3px 
 <tr><th>Длительность</th><td>{{ fmt_duration(r.passport.duration_sec) }}</td></tr>
 <tr><th>Модель</th><td>{{ r.passport.provider }} / <code>{{ r.passport.model }}</code></td></tr>
 <tr><th>Версия агента</th><td><code>{{ r.passport.agent_version }}</code></td></tr>
-<tr><th>Обращений к модели</th><td>{{ r.passport.llm_calls }} (токенов: вход {{ r.passport.tokens_in }}, выход {{ r.passport.tokens_out }})</td></tr>
+<tr><th>Обращений к модели</th><td>{{ calls }}</td></tr>
 </table>
 {% if r.diagnostics %}<h3>Диагностика чтения документа</h3>
 <table><tr><th>Уровень</th><th>Код</th><th>Сообщение</th></tr>

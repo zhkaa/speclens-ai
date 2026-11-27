@@ -125,6 +125,7 @@ class Pipeline:
         p.duration_sec = round(time.monotonic() - t0, 1)
         if self.llm:
             p.llm_calls, p.tokens_in, p.tokens_out = self.llm.usage.calls + self.llm.usage.cached, self.llm.usage.tokens_in, self.llm.usage.tokens_out
+            p.llm_cached = self.llm.usage.cached
             used = self.llm.usage.models
             if used:
                 p.model = ", ".join(f"{m} ({n} запр.)" if len(used) > 1 else m for m, n in used.items())

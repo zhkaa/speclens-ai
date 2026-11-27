@@ -147,6 +147,7 @@ class Passport(BaseModel):
     model: str
     agent_version: str
     llm_calls: int = 0
+    llm_cached: int = 0
     tokens_in: int = 0
     tokens_out: int = 0
     extracted_by: str = ""
