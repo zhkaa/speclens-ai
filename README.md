@@ -6,6 +6,12 @@
 
 > BCC-HUB x MNU FinTech Hackathon · задание «Агент проверки требований»
 
+![Python](https://img.shields.io/badge/python-3.11%2B-1f425f) ![LLM](https://img.shields.io/badge/LLM-Gemini%20%7C%20OpenAI%20%7C%20Anthropic%20%7C%20Ollama-2856C9) ![Tests](https://img.shields.io/badge/tests-23%20passed-2F7A4B) ![Report](https://img.shields.io/badge/report-PDF%20%7C%20DOCX%20%7C%20XLSX%20%7C%20MD%20%7C%20JSON-C2341B)
+
+**Отчёт агента по выданному документу** [`docs/requirements.md`](docs/requirements.md):
+[PDF](reports/report.pdf) · [Markdown](reports/report.md) · [ТЗ с комментариями ревьюера (DOCX)](reports/report.review.docx) · [реестр дефектов (XLSX)](reports/report.xlsx) · [JSON](reports/report.json).
+Итог: 46 требований, 37 дефектов (4 критичных), вердикт «не готов к разработке и тестированию».
+
 - 📥 **Любой формат на входе:** PDF (включая сканы — распознаются мультимодальной моделью), DOCX, MD, TXT, HTML, XLSX, PPTX, RTF, PNG/JPG.
 - 🛡️ **Не падает на плохих файлах:** пустой, повреждённый, защищённый паролем, без текста или с неверным расширением — агент пишет отчёт с понятной диагностикой.
 - 🧠 **Гибридная проверка:** детерминированные правила + набор LLM-скилов + независимый проход верификатора.
@@ -21,7 +27,7 @@
 ### 1. Установка (Python 3.11+)
 
 ```bash
-git clone <ссылка на репозиторий> SpecLens-AI
+git clone https://github.com/zhkaa/speclens-ai.git SpecLens-AI
 cd SpecLens-AI
 python -m venv .venv
 # Windows:
