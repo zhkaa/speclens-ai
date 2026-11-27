@@ -91,6 +91,8 @@ class LLM:
                     try:
                         d = json.loads(cpath.read_text("utf-8"))
                         self.usage.cached += 1
+                        self.usage.tokens_in += d.get("tokens_in", 0)
+                        self.usage.tokens_out += d.get("tokens_out", 0)
                         self.usage.models[prov.model] = self.usage.models.get(prov.model, 0) + 1
                         return LLMResponse(d["text"], d.get("tokens_in", 0), d.get("tokens_out", 0))
                     except Exception:  # noqa: BLE001
@@ -112,6 +114,8 @@ class LLM:
             try:
                 d = json.loads(cpath.read_text("utf-8"))
                 self.usage.cached += 1
+                self.usage.tokens_in += d.get("tokens_in", 0)
+                self.usage.tokens_out += d.get("tokens_out", 0)
                 self.usage.models[self.provider.model] = self.usage.models.get(self.provider.model, 0) + 1
                 return LLMResponse(d["text"], d.get("tokens_in", 0), d.get("tokens_out", 0))
             except Exception:  # noqa: BLE001
