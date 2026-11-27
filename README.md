@@ -6,7 +6,7 @@
 
 > BCC-HUB x MNU FinTech Hackathon · задание «Агент проверки требований»
 
-![Python](https://img.shields.io/badge/python-3.11%2B-1f425f) ![LLM](https://img.shields.io/badge/LLM-Gemini%20%7C%20OpenAI%20%7C%20Anthropic%20%7C%20Ollama-2856C9) ![Tests](https://img.shields.io/badge/tests-26%20passed-2F7A4B) ![Report](https://img.shields.io/badge/report-PDF%20%7C%20DOCX%20%7C%20XLSX%20%7C%20MD%20%7C%20JSON-C2341B)
+![Python](https://img.shields.io/badge/python-3.11%2B-1f425f) ![LLM](https://img.shields.io/badge/LLM-Gemini%20%7C%20OpenAI%20%7C%20Anthropic%20%7C%20Ollama-2856C9) ![Tests](https://img.shields.io/badge/tests-27%20passed-2F7A4B) ![Report](https://img.shields.io/badge/report-PDF%20%7C%20DOCX%20%7C%20XLSX%20%7C%20MD%20%7C%20JSON-C2341B)
 
 **Отчёт агента по выданному документу** [`docs/requirements.md`](docs/requirements.md):
 [PDF](reports/report.pdf) · [Markdown](reports/report.md) · [ТЗ с комментариями ревьюера (DOCX)](reports/report.review.docx) · [реестр дефектов (XLSX)](reports/report.xlsx) · [JSON](reports/report.json).
@@ -180,7 +180,7 @@ python -m speclens providers      # какие провайдеры настро
 python -m pytest
 ```
 
-26 тестов работают офлайн (с подменной моделью): чтение всех форматов, устойчивость к пустым, повреждённым,
+27 тестов работают офлайн (с подменной моделью): чтение всех форматов, устойчивость к пустым, повреждённым,
 зашифрованным, отсканированным файлам и файлам с неверным расширением; привязка цитат; отбрасывание
 «галлюцинированных» замечаний; гибридная нарезка; генерация всех форматов отчёта; код выхода CLI.
 

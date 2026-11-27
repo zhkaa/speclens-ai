@@ -44,3 +44,27 @@ def test_all_models_exhausted_raises_clear_error():
     llm = LLM(Stub("main", QuotaExhausted("q")), fallback=[Stub("b", QuotaExhausted("q"))], max_retries=1)
     with pytest.raises(LLMError):
         llm.complete("s", "u")
+
+
+def test_fixed_answer_is_cached_for_reproducible_rerun(tmp_path):
+    from pydantic import BaseModel
+
+    class Out(BaseModel):
+        n: int
+
+    class Flaky(LLMProvider):
+        name = "flaky"
+
+        def __init__(self):
+            super().__init__("flaky-model")
+            self.calls = 0
+
+        def complete(self, system, user, attachments=None, json_mode=True):
+            self.calls += 1
+            return LLMResponse("не JSON" if self.calls == 1 else '{"n": 7}', 1, 1)
+
+    prov = Flaky()
+    assert LLM(prov, cache_dir=tmp_path, max_retries=1).structured("s", "u", Out).n == 7
+    assert prov.calls == 2
+    assert LLM(prov, cache_dir=tmp_path, max_retries=1).structured("s", "u", Out).n == 7
+    assert prov.calls == 2  # повтор целиком из кэша

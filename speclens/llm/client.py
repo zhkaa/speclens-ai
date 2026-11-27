@@ -155,6 +155,14 @@ class LLM:
         raise LLMError(f"Модель {self.provider.model} не ответила после {self.max_retries} попыток: {str(last_err)[:300]}")
 
     # ------------------------------------------------------------------ structured
+    def _remember(self, system: str, prompt: str, attachments: list[Attachment] | None, resp: LLMResponse):
+        """Исправленный ответ кладём в кэш исходного запроса: повторный прогон воспроизводится без обращений к модели."""
+        if not self.cache_dir:
+            return
+        cpath = self.cache_dir / f"{self._key(system, prompt, attachments, True)}.json"
+        cpath.write_text(json.dumps({"text": resp.text, "tokens_in": resp.tokens_in, "tokens_out": resp.tokens_out},
+                                    ensure_ascii=False), "utf-8")
+
     def structured(self, system: str, user: str, schema: type[T], attachments: list[Attachment] | None = None) -> T:
         """Запрос со строгой схемой ответа. При невалидном JSON модель получает ошибку и исправляет ответ."""
         schema_txt = json.dumps(schema.model_json_schema(), ensure_ascii=False)
@@ -162,7 +170,10 @@ class LLM:
         resp = self.complete(system, prompt, attachments)
         for attempt in range(2):
             try:
-                return schema.model_validate(extract_json(resp.text))
+                out = schema.model_validate(extract_json(resp.text))
+                if attempt == 1:
+                    self._remember(system, prompt, attachments, resp)
+                return out
             except (ValidationError, json.JSONDecodeError, ValueError) as e:
                 if attempt == 1:
                     raise LLMError(f"Модель вернула ответ не по схеме {schema.__name__}: {e}") from e
